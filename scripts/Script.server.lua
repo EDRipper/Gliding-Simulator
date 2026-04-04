@@ -1,5 +1,6 @@
-script.Parent.Touched:connect(function(Hit)
-	if Hit and Hit.Parent and Hit.Parent:FindFirstChild("Humanoid")then
-		Hit.Parent.Humanoid.Health = 0
-	end
-end)
+while true do
+script.Parent.CFrame = script.Parent.CFrame * CFrame.fromEulerAnglesXYZ(0,0.01,0)
+wait(0.01)
+script.Parent.CFrame = script.Parent.CFrame * CFrame.fromEulerAnglesXYZ(0,0.01,0)
+wait(0.01)
+end
