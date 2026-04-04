@@ -6,4 +6,30 @@ game.Players.PlayerAdded:Connect(function(player)
 	coins.Name = "Coins"
 	coins.Value = 0
 	coins.Parent = leaderstats
+
+	local ultimoValore =coins.Value
+	coins.Changed:Connect(function(nuovoValore)
+		if nuovoValore < 0 then
+			coins.Value = ultimoValore
+			local pGui = player:WaitForChild("PlayerGui")
+			local ecoGui = pGui:FindFirstChild("EconomyGui")
+			if ecoGui then
+				local msg = Instance.new("TextLabel")
+				msg.Name = "ErroreSoldi"
+				msg.Parent = ecoGui
+				msg.Size = UDim2.new(1, 0, 0.1, 0)
+				msg.Position = UDim2.new(0, 0, 0.2, 0)
+				msg.BackgroundTransparency = 1
+				msg.Text = "Non hai abbastanza monete!"
+				msg.TextColor3 = Color3.fromRGB(255, 0, 0)
+				msg.Font = Enum.Font.LuckiestGuy
+				msg.TextSize = 35
+				msg.TextStrokeTransparency = 0.5
+				game:GetService("Debris"):AddItem(msg, 2)
+
+			end
+			return
+		end
+		ultimoValore = nuovoValore
+	end)
 end)

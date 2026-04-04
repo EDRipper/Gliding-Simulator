@@ -78,6 +78,7 @@ character.ChildAdded:Connect(setupMorte)
 RunService.Heartbeat:Connect(function(dt)
 	local pos = root.Position
 	local inZona = pos.X < START_X and pos.Z > Z_MIN and pos.Z < Z_MAX
+	_G.StatoVolo = inZona
 
 	if inZona and humanoid.FloorMaterial == Enum.Material.Air then
 		tempoInAria = tempoInAria + dt
