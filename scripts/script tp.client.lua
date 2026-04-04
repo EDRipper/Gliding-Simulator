@@ -1,0 +1,131 @@
+local player = game:GetService("Players").LocalPlayer
+
+local character =player.Character or player.CharacterAdded:Wait()
+
+
+local playerGui = player:WaitForChild("PlayerGui")
+
+
+local screenGui = Instance.new("ScreenGui")
+
+screenGui.Name = "TopMenuGui"
+
+screenGui.ResetOnSpawn = false
+
+screenGui.Parent = playerGui
+
+
+local topContainer = Instance.new("Frame")
+
+topContainer.Name = "TopButtonContainer"
+
+topContainer.Size = UDim2.new(0.4, 0, 0.08, 0)
+
+topContainer.Position = UDim2.new(0.5, 0, 0, 0)
+
+topContainer.AnchorPoint = Vector2.new(0.5, 0)
+
+topContainer.BackgroundTransparency = 1
+
+topContainer.Parent = screenGui
+
+
+local layout = Instance.new("UIListLayout")
+
+layout.FillDirection = Enum.FillDirection.Horizontal
+
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+layout.VerticalAlignment  = Enum.VerticalAlignment.Center
+
+layout.Padding = UDim.new(0, 12)
+
+layout.Parent = topContainer
+
+
+local function createTopButton(name, text, color)
+	
+	local button = Instance.new("TextButton")
+	
+	button.Name = name
+	
+	button.Text = text:upper()
+	
+	button.Size = UDim2.new(0.25, 0, 0.8, 0)
+	
+	button.BackgroundColor3 = color
+	
+	button.Font = Enum.Font.LuckiestGuy
+	
+	button.TextColor3 = Color3.new(1, 1, 1)
+	
+	button.TextSize = 20
+	
+	button.BorderSizePixel = 0
+	button.Parent = topContainer
+	
+	
+	local uiStroke = Instance.new("UIStroke")
+	
+	uiStroke.Thickness = 2.5
+	
+	uiStroke.Color = Color3.new(0, 0, 0)
+	
+	uiStroke.Parent = button
+	
+	
+	local uiCorner = Instance.new("UICorner")
+	uiCorner.CornerRadius = UDim.new(0, 5)
+	
+	uiCorner.Parent = button
+	
+	
+	local uiCorner = Instance.new("UICorner")
+	uiCorner.CornerRadius = UDim.new(0, 5)
+	uiCorner.Parent = button
+	
+	
+	return button
+end
+
+
+
+local glidingBtn = createTopButton("Gliding", "Gliding", Color3.fromRGB(0, 170, 255))
+
+local hobbyBtn = createTopButton("Hobby", "Hobby", Color3.fromRGB(255, 0, 0))
+
+local shopBtn = createTopButton("Shop", "Shop", Color3.fromRGB(135, 90, 60))
+
+
+local function teleportPlayer(targetVector)
+	local char = player.Character
+	
+	if char and char:FindFirstChild("HumanoidRootPart") then
+		
+		char.HumanoidRootPart.CFrame = CFrame.new(targetVector + Vector3.new(0, 3, 0))
+	end
+end
+
+shopBtn.MouseButton1Click:Connect(function()
+	print("Teletrasporto allo Shop...")
+	teleportPlayer(Vector3.new(-26, 4.57, -12))
+end)
+
+hobbyBtn.MouseButton1Click:Connect(function()
+	print("Teletrasporto all' Hobby")
+	teleportPlayer(Vector3.new(17383, 30.66, -31))
+		
+	
+end)
+
+glidingBtn.MouseButton1Click:Connect(function()
+	print("preparati a volare")
+	
+	teleportPlayer(Vector3.new( -100, 30.66 , -31))
+end)
+
+	
+
+
+
+
