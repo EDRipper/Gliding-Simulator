@@ -16,11 +16,11 @@ shopGui.Enabled = false
 shopGui.Parent = playerGui
 
 
-local mainFrame  = Instance.new("Frame")
+local mainFrame = Instance.new("Frame")
 
 mainFrame.Name = "MainFrame"
 
-mainFrame.Size  = UDim2.new(0.6, 0, 0.7, 0)
+mainFrame.Size = UDim2.new(0.6, 0, 0.7, 0)
 
 mainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
 
@@ -122,7 +122,7 @@ listFrame.BackgroundTransparency = 1
 
 listFrame.BorderSizePixel = 0
 
-listFrame.CanvasSize = UDim2.new(0, 0, 1.8, 0)
+listFrame.CanvasSize = UDim2.new(0, 0, 1.7, 0)
 
 listFrame.Parent = mainFrame
 
@@ -130,8 +130,9 @@ local listLayout = Instance.new("UIListLayout")
 
 listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 
-listLayout.Padding  = UDim
+listLayout.Padding = UDim.new(0, 10)
 
+listLayout.Parent = listFrame
 
 local shopItems = {
 	
@@ -172,7 +173,7 @@ local shopItems = {
 	},
 }
 
-local  function createShopEntry (itemData)
+local function createShopEntry (itemData)
 	
 	local entryFrame = Instance.new("Frame")
 	
