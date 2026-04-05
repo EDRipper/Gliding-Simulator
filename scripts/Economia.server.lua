@@ -1,3 +1,6 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local suonoEvent = ReplicatedStorage:FindFirstChild("SuonoMoneteEvent")
+
 game.Players.PlayerAdded:Connect(function(player)
 	local leaderstats = Instance.new("Folder")
 	leaderstats.Name = "leaderstats"
@@ -30,6 +33,5 @@ game.Players.PlayerAdded:Connect(function(player)
 			end
 			return
 		end
-		ultimoValore = nuovoValore
 	end)
 end)
