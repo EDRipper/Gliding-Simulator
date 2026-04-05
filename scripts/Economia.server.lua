@@ -9,6 +9,11 @@ game.Players.PlayerAdded:Connect(function(player)
 	coins.Name = "Coins"
 	coins.Value = 0
 	coins.Parent = leaderstats
+	
+	local rebirths = Instance.new("IntValue")
+	rebirths.Name = "Rebirths"
+	rebirths.Value = 0
+	rebirths.Parent = leaderstats
 
 	local ultimoValore =coins.Value
 	coins.Changed:Connect(function(nuovoValore)

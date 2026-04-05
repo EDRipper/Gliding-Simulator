@@ -5,6 +5,12 @@ local character = player.Character or player.CharacterAdded:Wait()
 local playerGui = player:WaitForChild("PlayerGui")
 
 
+local SoundService = game:GetService("SoundService")
+
+local clickSound = SoundService:WaitForChild("ClickSound")
+	
+
+
 local screenGui = Instance.new("ScreenGui")
 
 screenGui.Name = "TopMenuGui"
@@ -131,7 +137,8 @@ local function teleportPlayer(targetVector)
 end
 
 
-shopBtn.MouseButton1Click:Connect(function()
+shopBtn.MouseButton1Click:Connect(function() 
+	clickSound:Play()
 	if _G.StatoVolo == true then
 		mostraErrore("Non puoi teletrasportarti mentre voli!")
 	else
@@ -140,7 +147,8 @@ shopBtn.MouseButton1Click:Connect(function()
 end)
 
 
-hobbyBtn.MouseButton1Click:Connect(function()
+hobbyBtn.MouseButton1Click:Connect(function() 
+	clickSound:Play()
 	if _G.StatoVolo == true then
 		mostraErrore("Non puoi teletrasportarti mentre voli!")
 	else
@@ -150,6 +158,7 @@ end)
 
 
 glidingBtn.MouseButton1Click:Connect(function()
+	clickSound:Play()
 	if _G.StatoVolo == true then
 		mostraErrore("Non puoi teletrasportarti mentre voli!")
 	else
