@@ -5,20 +5,30 @@ game.Players.PlayerAdded:Connect(function(player)
 	local leaderstats = Instance.new("Folder")
 	leaderstats.Name = "leaderstats"
 	leaderstats.Parent = player
+
 	local coins = Instance.new("IntValue")
 	coins.Name = "Coins"
 	coins.Value = 0
 	coins.Parent = leaderstats
-	
+
 	local rebirths = Instance.new("IntValue")
 	rebirths.Name = "Rebirths"
 	rebirths.Value = 0
 	rebirths.Parent = leaderstats
 
-	local ultimoValore =coins.Value
+
+	local ultimoValore = coins.Value
+
 	coins.Changed:Connect(function(nuovoValore)
+	
 		if nuovoValore < 0 then
-			coins.Value = ultimoValore
+			coins.Value = ultimoValore 
+
+		
+			if suonoEvent then
+				suonoEvent:FireClient(player, "Errore")
+			end
+
 			local pGui = player:WaitForChild("PlayerGui")
 			local ecoGui = pGui:FindFirstChild("EconomyGui")
 			if ecoGui then
@@ -34,9 +44,19 @@ game.Players.PlayerAdded:Connect(function(player)
 				msg.TextSize = 35
 				msg.TextStrokeTransparency = 0.5
 				game:GetService("Debris"):AddItem(msg, 2)
-
 			end
-			return
+			return 
 		end
+
+
+		if suonoEvent then
+			if nuovoValore > ultimoValore then
+				suonoEvent:FireClient(player, "Guadagno")
+			elseif nuovoValore < ultimoValore then
+				suonoEvent:FireClient(player, "Perdita")
+			end
+		end
+
+		ultimoValore = nuovoValore
 	end)
 end)
