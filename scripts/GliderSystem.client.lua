@@ -1,25 +1,44 @@
-local CONFIG_AEREI = {
-	["AereoCarta"] = {Velocita = 1, Caduta = 1.5},
-	["AereoGuerra"] = {Velocita = 2, Caduta = 0.8},
-	["AlianteLeggero"] = {Velocita = 1.2, Caduta = 2}
-}
-
 local START_X = -253.331
 local Z_MIN = -116
 local Z_MAX = 41
+
+local CONFIG_DELTAPLANI = {
+	["GliderModel"] = {
+		VelocitaMax = 125,
+		Accelerazione = 75,
+		Manovrabilita = 200,
+		EfficienzaSalita = 1.15,
+		PerditaStallo = 9.5
+	},
+	["DeltaplanoVeloce"] = {
+		VelocitaMax = 190,
+		Accelerazione = 110,
+		Manovrabilita = 280,
+		EfficienzaSalita = 1.3,
+		PerditaStallo = 12.0
+	},
+	["DeltaplanoLeggero"] = {
+		VelocitaMax = 100,
+		Accelerazione = 50,
+		Manovrabilita = 250,
+		EfficienzaSalita = 1.5,
+		PerditaStallo = 6.0
+	}
+}
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
+local nomeDeltaplanoEquipaggiato = "GliderModel"
 
 local function init()
 	local char = player.Character or player.CharacterAdded:Wait()
 	local root = char:WaitForChild("HumanoidRootPart")
 	local hum = char:WaitForChild("Humanoid")
-	local torso = char:WaitForChild("UpperTorso")
 	local cam = workspace.CurrentCamera
 	local mouse = player:GetMouse()
 
@@ -27,17 +46,47 @@ local function init()
 	local currentGlider = nil
 	local velocitaAttuale = 0
 	local collisioneAttiva = false
-	local modVel = 1
-	local resCad = 1
+	local ultimoVolo = 0 
+	local stats = CONFIG_DELTAPLANI[nomeDeltaplanoEquipaggiato] or CONFIG_DELTAPLANI["GliderModel"]
 
-	local function setCharVisibility(visible)
-		for _, part in pairs(char:GetDescendants()) do
-			if part:IsA("BasePart") or part:IsA("Decal") then
-				if part.Name ~= "HumanoidRootPart" then
-					part.LocalTransparencyModifier = visible and 0 or 1
-				end
+	local windSound = Instance.new("Sound")
+	windSound.SoundId = "rbxassetid://152203117"
+	windSound.Looped = true
+	windSound.Volume = 0
+	windSound.Parent = root
+
+	local function creaScieAli(modello)
+		local trails = {}
+		local partSinistra, partDestra = nil, nil
+		local minX, maxX = 0, 0
+		local mainPart = modello.PrimaryPart or modello:FindFirstChildWhichIsA("BasePart")
+		if not mainPart then return trails end
+		for _, p in pairs(modello:GetDescendants()) do
+			if p:IsA("BasePart") then
+				local localPos = mainPart.CFrame:PointToObjectSpace(p.Position)
+				if localPos.X < minX then minX = localPos.X; partSinistra = p end
+				if localPos.X > maxX then maxX = localPos.X; partDestra = p end
 			end
 		end
+		local punte = {partSinistra, partDestra}
+		for _, punta in pairs(punte) do
+			if punta then
+				local a0 = Instance.new("Attachment", punta)
+				a0.Position = Vector3.new(0, 1.3, 0) 
+				local a1 = Instance.new("Attachment", punta)
+				a1.Position = Vector3.new(0, 1.3, 0.6)
+				local trail = Instance.new("Trail")
+				trail.Attachment0 = a0; trail.Attachment1 = a1
+				trail.Color = ColorSequence.new(Color3.new(1, 1, 1))
+				trail.Transparency = NumberSequence.new(0.4, 1)
+				trail.Lifetime = 0
+				trail.WidthScale = NumberSequence.new(1, 0)
+				trail.LightEmission = 0.8
+				trail.Parent = punta
+				table.insert(trails, trail)
+			end
+		end
+		return trails
 	end
 
 	local function stopVolo()
@@ -45,144 +94,114 @@ local function init()
 		isGliding = false
 		collisioneAttiva = false
 		hum.PlatformStand = false
-		setCharVisibility(true)
-
+		hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+		windSound:Stop()
+		for _, part in pairs(char:GetDescendants()) do
+			if part:IsA("BasePart") or part:IsA("Decal") then
+				part.LocalTransparencyModifier = 0
+				if part:IsA("BasePart") then part.CanCollide = true end
+			end
+		end
+		ultimoVolo = tick() 
 		if currentGlider then currentGlider:Destroy() end
 		if root:FindFirstChild("GliderAttachment") then root.GliderAttachment:Destroy() end
-
 		TweenService:Create(cam, TweenInfo.new(0.5), {FieldOfView = 70}):Play()
 		RunService:UnbindFromRenderStep("VoloDeltaplano")
 	end
 
 	local function startVolo()
-		if isGliding or hum.Health <= 0 then return end
+		if isGliding or hum.Health <= 0 or (tick() - ultimoVolo) < 1.2 then return end
 
-		local modelTemplate = ReplicatedStorage.AssetsDeltaplano:FindFirstChildWhichIsA("Model")
+		local assets = ReplicatedStorage:WaitForChild("AssetsDeltaplano", 5)
+		local modelTemplate = assets:FindFirstChild(nomeDeltaplanoEquipaggiato) or assets:FindFirstChildWhichIsA("Model")
 		if not modelTemplate then return end
 
-		local nomeModello = modelTemplate.Name
-		if CONFIG_AEREI[nomeModello] then
-			modVel = CONFIG_AEREI[nomeModello].Velocita
-			resCad = CONFIG_AEREI[nomeModello].Caduta
-		else
-			modVel = 1
-			resCad = 1
-		end
+		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+		RunService.RenderStepped:Wait()
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 
-		root.AssemblyLinearVelocity = Vector3.new(0,0,0)
-		root.AssemblyAngularVelocity = Vector3.new(0,0,0)
+		stats = CONFIG_DELTAPLANI[modelTemplate.Name] or CONFIG_DELTAPLANI["GliderModel"]
 
 		isGliding = true
-		velocitaAttuale = 80 * modVel
-		hum.PlatformStand = true
-		setCharVisibility(false)
+		velocitaAttuale = 115 
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.AssemblyAngularVelocity = Vector3.zero
 
-		currentGlider = modelTemplate:Clone()
-		for _, p in pairs(currentGlider:GetDescendants()) do
-			if p:IsA("BasePart") then
-				p.CanCollide = false 
-				p.CanTouch = true    
-				p.Massless = true
-				p.Touched:Connect(function(hit)
-					if isGliding and collisioneAttiva and not hit:IsDescendantOf(char) and hit.CanCollide then
-						hum.Health = 0
-					end
-				end)
+		windSound:Play()
+		hum:ChangeState(Enum.HumanoidStateType.Freefall)
+
+		for _, part in pairs(char:GetDescendants()) do
+			if (part:IsA("BasePart") or part:IsA("Decal")) and part.Name ~= "HumanoidRootPart" then
+				part.LocalTransparencyModifier = 1
+				if part:IsA("BasePart") then part.CanCollide = false end
 			end
 		end
-		currentGlider.Parent = char
 
+		currentGlider = modelTemplate:Clone()
+		currentGlider.Parent = char
+		local scie = creaScieAli(currentGlider)
 		local main = currentGlider.PrimaryPart or currentGlider:FindFirstChildWhichIsA("BasePart")
 		local weld = Instance.new("Weld", main)
-		weld.Part0 = main
-		weld.Part1 = torso
-		weld.C0 = CFrame.new(0, 0, 0) 
-		weld.C1 = CFrame.new(0, 0, 0) 
+		weld.Part0 = main; weld.Part1 = root
+		weld.C0 = CFrame.new(0, 0.15, 0.4) 
 
 		local attachment = Instance.new("Attachment", root)
 		attachment.Name = "GliderAttachment"
-
 		local velocity = Instance.new("LinearVelocity", attachment)
-		velocity.MaxForce = 10^6
-		velocity.Attachment0 = attachment
+		velocity.MaxForce = 10^7; velocity.Attachment0 = attachment
 		velocity.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+		velocity.Parent = attachment
 
-		local alignOri = Instance.new("AlignOrientation")
-		alignOri.Name = "GliderGyro"
+		local alignOri = Instance.new("AlignOrientation", attachment)
 		alignOri.Mode = Enum.OrientationAlignmentMode.OneAttachment
 		alignOri.Attachment0 = attachment
-		alignOri.MaxTorque = 10^6
-		alignOri.Responsiveness = 5
+		alignOri.MaxTorque = math.huge
+		alignOri.Responsiveness = stats.Manovrabilita
 
-		local lookDir = cam.CFrame.LookVector
-		local startCF = CFrame.lookAt(root.Position, root.Position + lookDir)
-		root.CFrame = startCF
-		alignOri.CFrame = startCF
-		alignOri.Parent = attachment
-
-		task.delay(1.5, function()
-			if isGliding then collisioneAttiva = true end
-		end)
+		root.AssemblyLinearVelocity = Vector3.zero
+		task.delay(0.6, function() if isGliding then collisioneAttiva = true end end)
 
 		RunService:BindToRenderStep("VoloDeltaplano", 200, function(dt)
-			if not isGliding or hum.Health <= 0 then
-				stopVolo()
-				return
-			end
+			if not isGliding or hum.Health <= 0 then stopVolo(); return end
+			hum:ChangeState(Enum.HumanoidStateType.Freefall)
 
 			local targetPos = mouse.Hit.Position
 			local direzioneTarget = (targetPos - root.Position).Unit
 
-			if direzioneTarget.Y < -0.2 then
-				velocitaAttuale = math.min(velocitaAttuale + (math.abs(direzioneTarget.Y) * (4.5 * modVel)), 250 * modVel)
-			elseif direzioneTarget.Y > 0.2 then
-				velocitaAttuale = math.max(velocitaAttuale - (direzioneTarget.Y * (3.5 * modVel)), 30 * modVel)
+			if velocitaAttuale < stats.VelocitaMax then
+				velocitaAttuale = velocitaAttuale + (stats.Accelerazione * dt)
 			end
-			velocitaAttuale = velocitaAttuale * 0.997 
+
+			if direzioneTarget.Y < -0.1 then
+				velocitaAttuale = velocitaAttuale + (math.abs(direzioneTarget.Y) * 11)
+			elseif direzioneTarget.Y > 0.05 then
+				velocitaAttuale = velocitaAttuale - (direzioneTarget.Y * stats.PerditaStallo)
+			end
+
+			velocitaAttuale = math.clamp(velocitaAttuale * 0.997, 12, 430)
 
 			alignOri.CFrame = CFrame.lookAt(Vector3.zero, direzioneTarget)
 
-			local baseCaduta = (velocitaAttuale < (55 * modVel)) and -35 or -10
-			local cadutaFinale = baseCaduta / math.max(resCad, 0.01)
+			local efficienza = math.clamp((velocitaAttuale - 20) / 65, 0.1, 1.2)
+			local spintaSalita = (direzioneTarget.Y > 0) and (direzioneTarget.Y * (velocitaAttuale * stats.EfficienzaSalita) * efficienza) or (direzioneTarget.Y * (velocitaAttuale * 0.45))
 
-			velocity.VectorVelocity = (root.CFrame.LookVector * velocitaAttuale) + Vector3.new(0, cadutaFinale, 0)
+			velocity.VectorVelocity = (root.CFrame.LookVector * velocitaAttuale) + Vector3.new(0, -26 + spintaSalita, 0)
 
-			cam.FieldOfView = 70 + (velocitaAttuale / (12 * modVel))
-
-			if collisioneAttiva then
-				local rayParams = RaycastParams.new()
-				rayParams.FilterDescendantsInstances = {char, currentGlider}
-				local res = workspace:Raycast(root.Position, root.CFrame.LookVector * 8, rayParams)
-				if res and res.Instance.CanCollide then 
-					hum.Health = 0 
-				end
+			windSound.Volume = math.clamp(velocitaAttuale / 220, 0, 0.8)
+			for _, trail in pairs(scie) do
+				trail.Lifetime = math.clamp(velocitaAttuale / 320, 0, 0.5)
 			end
-
-			if collisioneAttiva and hum.FloorMaterial ~= Enum.Material.Air then
-				stopVolo()
-			end
+			cam.FieldOfView = 75 + (velocitaAttuale / 11)
+			if collisioneAttiva and hum.FloorMaterial ~= Enum.Material.Air then stopVolo() end
 		end)
 	end
 
-	local connection
-	connection = RunService.Heartbeat:Connect(function()
-		if not char or not char.Parent then 
-			if connection then connection:Disconnect() end 
-			return 
+	RunService.Heartbeat:Connect(function()
+		if not char.Parent or isGliding then return end
+		local pos = root.Position
+		if pos.X < START_X and pos.Z > Z_MIN and pos.Z < Z_MAX and hum.FloorMaterial == Enum.Material.Air then
+			startVolo()
 		end
-		if not isGliding and hum.Health > 0 then
-			local pos = root.Position
-			if pos.X < START_X and pos.Z > Z_MIN and pos.Z < Z_MAX then
-				if hum.FloorMaterial == Enum.Material.Air then
-					startVolo()
-				end
-			end
-		end
-	end)
-
-	hum.Died:Connect(function()
-		stopVolo()
-		if connection then connection:Disconnect() end
 	end)
 end
 

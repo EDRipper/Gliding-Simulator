@@ -111,7 +111,7 @@ local function createShopEntry(itemData)
 	nameLabel.Parent = entryFrame
 
 	local buyButton = Instance.new("TextButton")
-	buyButton.Text = "ACQUISTA: " .. itemData.price .. "€"
+	buyButton.Text = "ACQUISTA: " .. itemData.price .. " C"
 	buyButton.Size = UDim2.new(0.25, 0, 0.5, 0) -- Ridotto per non essere "troppo grande"
 	buyButton.Position = UDim2.new(0.97, 0, 0.5, 0)
 	buyButton.BackgroundColor3 = Color3.fromRGB(50, 180, 50)
