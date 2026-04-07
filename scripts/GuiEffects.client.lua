@@ -3,11 +3,14 @@ local playerGui = script.Parent
 local originalSizes = {}
 local function applyEffect(button)
 	originalSizes[button] = button.Size
+
 	local zoomTween = nil
+
 	button.MouseEnter:Connect(function()
 		if zoomTween then
 			zoomTween:Cancel()
 		end
+
 		zoomTween = TweenService:Create(
 			button,
 			TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
@@ -15,10 +18,12 @@ local function applyEffect(button)
 		)
 		zoomTween:Play()
 	end)
+
 	button.MouseLeave:Connect(function()
 		if zoomTween then
 			zoomTween:Cancel()
 		end
+
 		zoomTween = TweenService:Create(
 			button,
 			TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
