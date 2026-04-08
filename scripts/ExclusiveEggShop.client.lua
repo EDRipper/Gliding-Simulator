@@ -5,15 +5,15 @@ local player = Players.LocalPlayer
 local playerGui  = player:WaitForChild("PlayerGui")
 
 local PRODUCT_IDS= {
-	TWO_EGGS = --bisogna creare il gamepass
-	EIGHT_EGGS = --bisogna creare il gamepass
+	TWO_EGGS = 1791189861
+	EIGHT_EGGS = 1791775634
 	
 }
 
 local IMAGE_IDS = {
-	EGG = --DA INSERIRE
-	STAR = --DA INSERIRE
-	BACKGROUND = --DA INSERIRE
+	EGG = "rbxassetid://6811754064"
+	STAR = "rbxassetid://6811754064"
+	BACKGROUND = "rbxassetid://6811754064"
 	
 }
 
@@ -232,9 +232,8 @@ emptyLabel.TextSize = 14
 emptyLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
 emptyLabel.Parent = eggsContainer
 
-
 local DataStoreService = game:GetService("DataStoreService")
-local eggDataStore = DataStoreService:GetDataStore("PlayerEggs_" .. game.PlaceId)
+local eggsDataStore = DataStoreService:GetDataStore("PlayerEggs_" .. game.PlaceId)
 
 local playerEggs = {}
 local function loadPlayerEggs()
@@ -250,6 +249,112 @@ local function loadPlayerEggs()
 end
 
 local function savePlayerEggs()
-	local success, errorMsg = pcall(function()
+	local success = errorMsg = pcall(function()
+		eggsDataStore:SetAsync("Player_" .. player.UserId, playerEggs)
+	end)
+	if not success then
+		warn("Errore salvataggio uova:", errorMsg)
+	end
 end
 
+local function updateInventoryDisplay()
+	
+	for _, child in ipairs(eggsContainer:GetChildren()) do
+		if child:IsA("ImageLabel") then
+			child:Destroy()
+		end
+	end
+	
+	if emptyLabel then
+		emptyLabel.Visible = (playerEggs.count or 0) == 0
+	end
+	
+	local eggCount = playerEggs.count or 0
+	for i = 1, math.min(eggCount, 10) do
+		local eggIcon = Instance.new("ImageLabel")
+		eggIcon.Size = UDim2.new(0, 30, 0, 30)
+		eggIcon.BackgroundTransparency = 1
+		eggIcon.Parent = eggsContainer
+		
+	end
+	
+	if eggCount > 10 then
+		local counter = Instance.new("TextLabel")
+		counter.Text = "+" .. (eggCount - 10)
+		counter.Size = UDim2.new(0, 30, 0, 30)
+		counter.BackgroundTransparency = 1
+		counter.Font = Enum.Font.Cartoon
+		counter.TextSize = 12
+		counter.TextColor3 = Color3.fromRGB(100, 50, 0)
+		counter.Parent = eggsContainer
+	end
+	
+	invTitle = "📦 LE TUE UOVA: " .. eggCount
+end
+
+local function puchaseEggs(productId, eggAmount)
+	
+	if game:GetService("RunService"):IsStudio() then
+		
+		playerEggs.count = (playerEggs.count or 0) + eggAmount
+		updateInventoryDisplay()
+		savePlayerEggs()
+		
+		local notif = Instance.new("TextLabel")
+		notif.Text = "Test: +" .. eggAmount .. " uova!"
+		notif.Size = UDim2.new(0.5, 0, 0, 40)
+		notif.Position = UDim2.new(0.25, 0, 0.8, 0)
+		notif.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+		notif.TextColor3 = Color3.new (1, 1, 1)
+		notif.Font = Enum.Font.GothamBold
+		notif.TextSize = 16
+		notif.Parent = mainFrame
+		Instance.new("UICorner", notif).CornerRadius = UDim.new(0, 8)
+		wait(2)
+		notif:Destroy()
+		return
+	end
+	
+	MarketplaceService:PromptProductPurchase(player, productId)
+end
+
+button2Eggs.MouseButton1Click:Connect(function()
+	puchaseEggs(PRODUCT_IDS.TWO_EGGS, 2)
+end)
+button8Eggs.MouseButton1Click:Connect(function()
+	puchaseEggs(PRODUCT_IDS.EIGHT_EGGS, 8)
+end)
+
+local function onPurchaseSuccess(receiptInfo)
+	local productId = receiptInfo.ProductId
+	if productId == PRODUCT_IDS.TWO_EGGS then
+		playerEggs.count = (playerEggs.count or 0) + 2
+	elseif productId == PRODUCT_IDS.EIGHT_EGGS then
+		playerEggs.count = (playerEggs.count or 0) + 8
+	else
+		warn("Product ID sconosciuto", productId)
+		return
+	end
+	playerEggs.lastPurchase = os.time()
+	
+	savePlayerEggs()
+	updateInventoryDisplay()
+	
+	print("Acquisto completato! Nuove uova:" .. playerEggs.count)
+end
+
+if not game:GetService("RunService"):IsStudio() then
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(player, productId, wasPurchased)
+		if player == game.Players.LocalPlayer and wasPurchased then
+			onPurchaseSuccess({ProductId = productId})
+		end
+	end)
+end
+
+loadPlayerEggs()
+
+shopGui.Enabled = true
+inventoryGui.Enabled = true
+print("Exclusive Egg Shop caricato!")
+print("Prodotti configurati: 2 Eggs → " .. PRODUCT_IDS.TWO_EGGS)
+print("Prodotti configurati: 8 Eggs →" ..PRODUCT_IDS.EIGHT_EGGS)

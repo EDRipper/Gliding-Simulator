@@ -1,5 +1,0 @@
-local ProfileTemplate = {
-
-}
-
-return ProfileTemplate
