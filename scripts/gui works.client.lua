@@ -8,7 +8,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local SoundService = game:GetService("SoundService")
 
 local clickSound = SoundService:WaitForChild("ClickSound")
-	
+
 
 
 local screenGui = Instance.new("ScreenGui")
@@ -34,7 +34,13 @@ topContainer.BackgroundTransparency = 1
 
 topContainer.Parent = screenGui
 
+local erroreAttuale = nil
+
 local function mostraErrore(messaggio)
+	if erroreAttuale and erroreAttuale.Parent then
+		erroreAttuale:Destroy()
+	end
+	
 	local erroreLabel = Instance.new("TextLabel")
 	erroreLabel.Name = "ErroreTP"
 	erroreLabel.Parent = screenGui
@@ -46,14 +52,38 @@ local function mostraErrore(messaggio)
 	erroreLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
 	erroreLabel.Font = Enum.Font.LuckiestGuy
 	erroreLabel.TextSize = 18
-	
+
 	local stroke = Instance.new("UIStroke")
 	stroke.Thickness = 2
 	stroke.Parent = erroreLabel
-	task.delay(2, function()
-		erroreLabel:Destroy()
-	end)	
+	
+	erroreAttuale = erroreLabel
+
+	task.delay(3, function()
+		if erroreLabel and erroreLabel.Parent then
+			erroreLabel:Destroy()
+			if erroreAttuale == erroreLabel then
+				erroreAttuale = nil
+			end
+		end
+	end)
 end
+
+local function pulisciTuttiGliErrori()
+	for _, child in pairs(screenGui:GetChildren()) do
+		if child.Name == "ErroreTP" then
+			child:Destroy()
+		end
+	end
+	erroreAttuale = nil
+end
+
+player.CharacterAdded:Connect(function()
+	pulisciTuttiGliErrori()
+end)
+player.CharacterRemoving:Connect(function()
+	pulisciTuttiGliErrori()
+end)
 
 
 local layout = Instance.new("UIListLayout")
@@ -162,6 +192,6 @@ glidingBtn.MouseButton1Click:Connect(function()
 	if _G.StatoVolo == true then
 		mostraErrore("Non puoi teletrasportarti mentre voli!")
 	else
-		teleportPlayer(Vector3.new(-237, 4, -34))
+		teleportPlayer(Vector3.new(-203.6, 137.327, -34.2))
 	end
 end)

@@ -71,10 +71,14 @@ local function init()
 		local punte = {partSinistra, partDestra}
 		for _, punta in pairs(punte) do
 			if punta then
+				
+				local localPos = mainPart.CFrame:PointToObjectSpace(punta.Position)
+				local offsetY = -(math.abs(localPos.Y) + -5 )
+				
 				local a0 = Instance.new("Attachment", punta)
-				a0.Position = Vector3.new(0, 1.3, 0) 
+				a0.Position = Vector3.new(0, offsetY, 0) 
 				local a1 = Instance.new("Attachment", punta)
-				a1.Position = Vector3.new(0, 1.3, 0.6)
+				a1.Position = Vector3.new(0, offsetY, 0.6)
 				local trail = Instance.new("Trail")
 				trail.Attachment0 = a0; trail.Attachment1 = a1
 				trail.Color = ColorSequence.new(Color3.new(1, 1, 1))
