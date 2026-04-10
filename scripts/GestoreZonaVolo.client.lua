@@ -36,36 +36,7 @@ local tempoInAria = 0
 local effettiAttivi = true
 
 
-local tasto = Instance.new("TextButton", screenGui)
 
-tasto.Name = "ToggleEffetti"
-
-tasto.Size = UDim2.new(0, 130, 0, 30)
-
-tasto.Position = UDim2.new(1, -145, 0.5, -65)
-
-tasto.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-
-tasto.Text = "EFFETTI: ON"
-
-tasto.TextColor3 = Color3.fromRGB(0, 255, 0)
-
-tasto.Font = Enum.Font.GothamBold
-
-tasto.TextSize = 13
-
-Instance.new("UICorner", tasto)
-
-
-tasto.MouseButton1Click:Connect(function()
-
-	effettiAttivi = not effettiAttivi
-
-	tasto.Text = effettiAttivi and "EFFETTI: ON" or "EFFETTI: OFF"
-
-	tasto.TextColor3 = effettiAttivi and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
-
-end)
 
 
 local function spawnPopup()
