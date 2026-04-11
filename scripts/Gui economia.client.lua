@@ -15,16 +15,16 @@ Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
 
 local icon = Instance.new("ImageLabel")
 icon.ScaleType = Enum.ScaleType.Fit
-icon.Size = UDim2.new(0.25, 0, 0.8, 0)
-icon.Position = UDim2.new(0.05, 0, 0.1, 0)
+icon.Size = UDim2.new(0.3, 0, 0.85, 0)
+icon.Position = UDim2.new(0.02, 0, 0.075, 0)
 icon.BackgroundTransparency = 1
-icon.Image = "rbxassetid://6811754064"
+icon.Image = "rbxassetid://117969822420359"
 icon.ScaleType = Enum.ScaleType.Fit 
 icon.Parent = frame
 
 local label = Instance.new("TextLabel")
-label.Size = UDim2.new(0.65, 0, 1, 0)
-label.Position = UDim2.new(0.35, 0, 0, 0)
+label.Size = UDim2.new(0.6, 0, 1, 0)
+label.Position = UDim2.new(0.33, 0, 0, 0)
 label.BackgroundTransparency = 1
 label.Font = Enum.Font.GothamBold
 label.TextColor3 = Color3.fromRGB(255, 215, 0)
@@ -163,12 +163,12 @@ layout2.Padding = UDim.new(0, 10)
 layout2.Parent = row2
 
 local coinPackages = {
-	{amount = 500, price = 20, image = "rbxassetid://6811754064"},
-	{amount = 5000, price = 100, image = "rbxassetid://6811754064"},
-	{amount = 25000, price = 500, image = "rbxassetid://6811754064"},
-	{amount = 50000, price = 1000, image = "rbxassetid://6811754064"},
-	{amount = 75000, price = 1250, image = "rbxassetid://6811754064"},
-	{amount = 1000000, price = 15000, image = "rbxassetid://6811754064"},
+	{amount = 500, price = 20, image = "rbxassetid://117969822420359"},
+	{amount = 5000, price = 100, image = "rbxassetid://117969822420359"},
+	{amount = 25000, price = 500, image = "rbxassetid://117969822420359"},
+	{amount = 50000, price = 1000, image = "rbxassetid://117969822420359"},
+	{amount = 75000, price = 1250, image = "rbxassetid://117969822420359"},
+	{amount = 1000000, price = 15000, image = "rbxassetid://117969822420359"},
 }
 
 local function createPackageButton(packageData, parentFrame)

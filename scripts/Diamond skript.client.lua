@@ -14,6 +14,12 @@ player.CharacterAdded:Connect(function(newChar)
 end)
 
 _G.EffettiGlobali = true
+local SPAWN_AREA = {
+	Min = Vector3.new(-650, 172, -122),
+	Max = Vector3.new(-257, 313, 39)
+}
+local DIAMOND_DENSITY = 30
+local RESPAWN_DELAY = 3
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "DiamondSystemGui"
@@ -47,16 +53,16 @@ diamFrame.Parent = screenGui
 Instance.new("UICorner", diamFrame).CornerRadius = UDim.new(0, 10)
 
 local diamIcon = Instance.new("ImageLabel")
-diamIcon.Size = UDim2.new(0.25, 0, 0.8, 0)
-diamIcon.Position = UDim2.new(0.05, 0, 0.1, 0)
+diamIcon.Size = UDim2.new(0.3, 0, 0.85, 0)
+diamIcon.Position = UDim2.new(0.02, 0, 0.075, 0)
 diamIcon.BackgroundTransparency = 1
-diamIcon.Image = "rbxassetid://13426214227"
+diamIcon.Image = "rbxassetid://134359558204341"
 diamIcon.ScaleType = Enum.ScaleType.Fit
 diamIcon.Parent = diamFrame
 
 local diamLabel = Instance.new("TextLabel") 
-diamLabel.Size = UDim2.new(0.65, 0, 1, 0)
-diamLabel.Position = UDim2.new(0.35, 0, 0, 0)
+diamLabel.Size = UDim2.new(0.6, 0, 1, 0)
+diamLabel.Position = UDim2.new(0.33, 0, 0, 0)
 diamLabel.BackgroundTransparency = 1
 diamLabel.Font = Enum.Font.GothamBold
 diamLabel.TextColor3 = Color3.fromRGB(0, 240, 255)
@@ -101,17 +107,99 @@ titleLabel.TextColor3 = Color3.new(1, 1, 1)
 titleLabel.Parent = mainFrame
 
 local closeButton = Instance.new("TextButton")
-closeButton.Text = "X"
+closeButton.Text = "x"
 closeButton.Size = UDim2.new(0, 35, 0, 35)
 closeButton.Position = UDim2.new(0.97, 0, 0.5, 0)
 closeButton.AnchorPoint = Vector2.new(1, 0.5)
 closeButton.BackgroundColor3 = Color3.fromRGB(220, 40, 40)
+closeButton.Font = Enum.Font.LuckiestGuy
 closeButton.TextSize = 20
 closeButton.TextColor3 = Color3.new(1, 1, 1)
 closeButton.Parent = titleLabel
 Instance.new("UICorner", closeButton)
 
 closeButton.MouseButton1Click:Connect(function() shopGui.Enabled = false end)
+
+
+local contentFrame = Instance.new("Frame")
+contentFrame.Size = UDim2.new(1, 0, 0.85, 0)
+contentFrame.Position = UDim2.new(0, 0, 0.1, 0)
+contentFrame.BackgroundTransparency = 1
+contentFrame.Parent = mainFrame
+
+local row1 = Instance.new("Frame")
+row1.Size = UDim2.new(1, 0, 0.5, 0)
+row1.Position = UDim2.new(0, 0, 0, 0)
+row1.BackgroundTransparency = 1
+row1.Parent = contentFrame
+
+local row2 = Instance.new("Frame")
+row2.Size = UDim2.new(1, 0, 0.5, 0)
+row2.Position = UDim2.new(0, 0, 0.5, 0)
+row2.BackgroundTransparency = 1
+row2.Parent = contentFrame
+
+local layout1 = Instance.new("UIListLayout")
+layout1.FillDirection = Enum.FillDirection.Horizontal
+layout1.HorizontalAlignment = Enum.HorizontalAlignment.Center
+layout1.VerticalAlignment = Enum.VerticalAlignment.Center
+layout1.Padding = UDim.new(0, 10)
+layout1.Parent = row1
+
+local layout2 = Instance.new("UIListLayout")
+layout2.FillDirection = Enum.FillDirection.Horizontal
+layout2.HorizontalAlignment = Enum.HorizontalAlignment.Center
+layout2.VerticalAlignment = Enum.VerticalAlignment.Center
+layout2.Padding = UDim.new(0, 10)
+layout2.Parent = row2
+
+local diamondPackages = {
+	{amount = 100, price = 50, image = "rbxassetid://134359558204341"},
+	{amount = 500, price = 200, image = "rbxassetid://134359558204341"},
+	{amount = 1000, price = 350, image = "rbxassetid://134359558204341"},
+	{amount = 2500, price = 800, image = "rbxassetid://134359558204341"},
+	{amount = 5000, price = 1500, image = "rbxassetid://134359558204341"},
+	{amount = 10000, price = 2500, image = "rbxassetid://134359558204341"}	
+}
+
+local function createPackageButton(packageData, parentFrame)
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.new(0, 180, 0, 180)
+	button.BackgroundColor3 = Color3.fromRGB(0, 200, 255)
+	button.Text = ""
+	button.Parent = parentFrame
+	
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = button
+	
+	local imageLabel = Instance.new("ImageLabel")
+	imageLabel.Size = UDim2.new(0.8, 0, 0.55, 0)
+	imageLabel.ScaleType = Enum.ScaleType.Fit
+	imageLabel.Position = UDim2.new(0.5, 0, 0.25, 0)
+	imageLabel.AnchorPoint = Vector2.new(0.5, 0)
+	imageLabel.BackgroundTransparency = 1
+	imageLabel.Image = packageData.image
+	imageLabel.Parent = button
+	
+	local priceLabel = Instance.new("TextLabel")
+	priceLabel.Size = UDim2.new(1, 0, 0.25, 0)
+	priceLabel.Position = UDim2.new(0, 0, 0.75, 0)
+	priceLabel.BackgroundTransparency = 1
+	priceLabel.Font = Enum.Font.GothamBold
+	priceLabel.TextSize = 14
+	priceLabel.TextColor3 = Color3.new(1, 1, 1)
+	priceLabel.Text = formatNumber(packageData.amount) .. " = " .. packageData.price .. "R$"
+	priceLabel.Parent = button
+end
+
+for i = 1, 3 do
+	createPackageButton(diamondPackages[i], row1)
+end
+for i = 4, #diamondPackages do
+	createPackageButton(diamondPackages[i], row2)
+end
+
 plusButton.MouseButton1Click:Connect(function() shopGui.Enabled = true end)
 
 local collectSound = Instance.new("Sound", screenGui)
@@ -120,22 +208,68 @@ collectSound.Volume = 0.5
 
 diamonds.Changed:Connect(function(newVal)
 	diamLabel.Text = formatNumber(newVal)
+	plusButton:TweenSize(UDim2.new(0, 34, 0, 34), "Out", "Quad", 0.1, true)
+	task.delay(0.1, function()
+		plusButton:TweenSize(UDim2.new(0, 30, 0, 30), "Out", "Quad", 0.1, true)
+	end)
+	
 	diamFrame:TweenSize(UDim2.new(0, 165, 0, 48), "Out", "Quad", 0.1, true)
 	task.delay(0.1, function()
 		diamFrame:TweenSize(UDim2.new(0, 160, 0, 45), "Out", "Quad", 0.1, true)
 	end)
 end)
 
+local function getRandomPositionInArea()
+	return Vector3.new(
+		math.random(SPAWN_AREA.Min.X, SPAWN_AREA.Max.X),
+		math.random(SPAWN_AREA.Min.Y, SPAWN_AREA.Max.Y),
+		math.random(SPAWN_AREA.Min.Z, SPAWN_AREA.Max.Z)
+	)
+end
+
+local function isPositionFree(position)
+	local rayParams = RaycastParams.new()
+	rayParams.FilterType = Enum.RaycastFilterType.Blacklist
+	rayParams.FilterDescendantsInstances = {character}
+	
+	local region = Region3.new(position - Vector3.new(2, 2, 2), position + Vector3.new(2, 2, 2))
+	region = region:ExpandToGrid(4)
+	local parts = workspace:FindPartsInRegion3(region, nil, 100)
+	
+	for _, part in pairs(parts) do
+		if part.CanCollide and part.Name ~= "ActiveDiamond" then
+			return false
+		end
+	end
+	return true
+end
+
 local function createDiamond()
 	local source = game.Workspace:FindFirstChild("Diamante")
-	if not source then return end
+	if not source then
+		warn("Oggetto 'Diamante' non trovato in Workspace!")
+		return
+	end
+	
+	local attempts = 0
+	local validPosition = nil
+	
+	repeat
+		validPosition = getRandomPositionInArea()
+		attempts = attempts + 1
+	until isPositionFree(validPosition) or attempts > 50
+	
+	if attempts > 50 then
+		validPosition = getRandomPositionInArea()
+	end
+	
 	local d = source:Clone()
 	d.Parent = game.Workspace
 	d.Name = "ActiveDiamond"
-	d.Position = Vector3.new(math.random(-650, -270), math.random(261, 313), math.random(-116, 41))
+	d.Position = validPosition
 	d.Anchored = true
 	d.CanCollide = false
-
+	
 	task.spawn(function()
 		while d and d.Parent do
 			d.CFrame = d.CFrame * CFrame.Angles(0, math.rad(3), 0)
@@ -144,6 +278,7 @@ local function createDiamond()
 	end)
 	return d
 end
+		
 
 RunService.Heartbeat:Connect(function()
 	if not root then return end
@@ -163,10 +298,12 @@ RunService.Heartbeat:Connect(function()
 					p:Emit(20)
 					task.delay(0.5, function() p:Destroy() end)
 				end
-				task.delay(3, createDiamond)
+				task.delay(RESPAWN_DELAY, createDiamond)
 			end
 		end
 	end
 end)
 
-for i = 1, 20 do createDiamond() end
+for i = 1, DIAMOND_DENSITY do
+	createDiamond()
+end
