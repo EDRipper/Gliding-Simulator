@@ -1,7 +1,0 @@
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local OpenShopEvent = ReplicatedStorage:WaitForChild("OpenShopEvent")
-local shopPart = workspace:WaitForChild("ShopPart")
-local prompt = shopPart:WaitForChild("ProximityPrompt")
-prompt.Triggered:Connect(function(player)
-	OpenShopEvent:FireClient(player)
-end)
