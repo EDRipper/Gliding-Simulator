@@ -1,0 +1,47 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local suonoEvent = ReplicatedStorage:FindFirstChild("SuonoMoneteEvent")
+
+game.Players.PlayerAdded:Connect(function(player)
+	local leaderstats = player:WaitForChild("leaderstats")
+	local coins = leaderstats:WaitForChild("Coins")
+
+	local ultimoValore = coins.Value
+
+	coins.Changed:Connect(function(nuovoValore)
+		if nuovoValore < 0 then
+			coins.Value = ultimoValore
+
+			if suonoEvent then
+				suonoEvent:FireClient(player, "Errore")
+			end
+
+			local pGui = player:WaitForChild("PlayerGui")
+			local ecoGui = pGui:FindFirstChild("EconomyGui")
+			if ecoGui then
+				local msg = Instance.new("TextLabel")
+				msg.Name = "ErroreSoldi"
+				msg.Parent = ecoGui
+				msg.Size = UDim2.new(1, 0, 0.1, 0)
+				msg.Position = UDim2.new(0, 0, 0.2, 0)
+				msg.BackgroundTransparency = 1
+				msg.Text = "Non hai abbastanza monete!"
+				msg.TextColor3 = Color3.fromRGB(255, 0, 0)
+				msg.Font = Enum.Font.LuckiestGuy
+				msg.TextSize = 35
+				msg.TextStrokeTransparency = 0.5
+				game:GetService("Debris"):AddItem(msg, 2)
+			end
+			return
+		end
+
+		if suonoEvent then
+			if nuovoValore > ultimoValore then
+				suonoEvent:FireClient(player, "Guadagno")
+			elseif nuovoValore < ultimoValore then
+				suonoEvent:FireClient(player, "Perdita")
+			end
+		end
+
+		ultimoValore = nuovoValore
+	end)
+end)
