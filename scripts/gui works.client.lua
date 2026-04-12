@@ -169,6 +169,8 @@ end
 
 shopBtn.MouseButton1Click:Connect(function() 
 	clickSound:Play()
+	local char = player.Character
+	if not char or not char:FindFirstChild("Humanoid") or char.Humanoid.Health <= 0 then return end
 	if _G.StatoVolo == true then
 		mostraErrore("Non puoi teletrasportarti mentre voli!")
 	else
@@ -179,6 +181,8 @@ end)
 
 hobbyBtn.MouseButton1Click:Connect(function() 
 	clickSound:Play()
+	local char = player.Character
+	if not char or not char:FindFirstChild("Humanoid") or char.Humanoid.Health <=0 then return end
 	if _G.StatoVolo == true then
 		mostraErrore("Non puoi teletrasportarti mentre voli!")
 	else
@@ -189,6 +193,8 @@ end)
 
 glidingBtn.MouseButton1Click:Connect(function()
 	clickSound:Play()
+	local char = player.Character
+	if not char or not char:FindFirstChild("Humanoid") or char.Humanoid.Health <= 0 then return end
 	if _G.StatoVolo == true then
 		mostraErrore("Non puoi teletrasportarti mentre voli!")
 	else

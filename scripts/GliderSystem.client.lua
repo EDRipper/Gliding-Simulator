@@ -163,7 +163,23 @@ local function init()
 		alignOri.Responsiveness = stats.Manovrabilita
 
 		root.AssemblyLinearVelocity = Vector3.zero
-		task.delay(0.6, function() if isGliding then collisioneAttiva = true end end)
+		task.delay(0.6, function()
+			if isGliding then
+				collisioneAttiva = true
+				for _, part in pairs(currentGlider:GetDescendants()) do
+					if part:IsA("BasePart") then
+						part.Touched:Connect(function(hit)
+							if not isGliding then return end
+							if hit.Name == "ActiveDiamond" then return end
+							if hit:IsDescendantOf(char) then return end
+							if hit:IsDescendantOf(currentGlider) then return end
+							hum.Health = 0
+							stopVolo()
+						end)
+					end
+				end
+			end
+		end)
 
 		RunService:BindToRenderStep("VoloDeltaplano", 200, function(dt)
 			if not isGliding or hum.Health <= 0 then stopVolo(); return end
@@ -196,7 +212,6 @@ local function init()
 				trail.Lifetime = math.clamp(velocitaAttuale / 320, 0, 0.5)
 			end
 			cam.FieldOfView = 75 + (velocitaAttuale / 11)
-			if collisioneAttiva and hum.FloorMaterial ~= Enum.Material.Air then stopVolo() end
 		end)
 	end
 

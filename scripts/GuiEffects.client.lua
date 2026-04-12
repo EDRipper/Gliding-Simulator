@@ -18,8 +18,15 @@ local function applyEffect(button)
 		originalSize.Y.Scale + 0.02, originalSize.Y.Offset
 	)
 
+	
 	button.MouseEnter:Connect(function()
-		TweenService:Create(button, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = hoveredSize}):Play()    
+		local char = game:GetService("Players").LocalPlayer.Character
+		if not char or not char:FindFirstChild("Humanoid") or char.Humanoid.Health <= 0 then return end
+		TweenService:Create(button, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = hoveredSize}):Play()
+	end)
+	
+	game:GetService("Players").LocalPlayer.CharacterAdded:Connect(function()
+		TweenService:Create(button, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = originalSize}):Play()
 	end)
 
 	button.MouseLeave:Connect(function()
