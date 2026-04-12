@@ -87,7 +87,7 @@ local function setupMorte()
 
 			part.Touched:Connect(function(hit)
 
-				if tempoInAria > 0.2 and not hit:IsDescendantOf(character) then
+				if tempoInAria > 0.2 and not hit:IsDescendantOf(character) and hit.Name ~= "ActiveDiamond" then
 
 					local pos = root.Position
 

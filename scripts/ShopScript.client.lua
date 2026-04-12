@@ -1,5 +1,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local OpenShopEvent = ReplicatedStorage:WaitForChild("OpenShopEvent")
+local buyGlider = ReplicatedStorage:WaitForChild("BuyGlider")
+local equipGlider = ReplicatedStorage:WaitForChild("EquipGlider")
 local player = game.Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -72,6 +74,35 @@ local shopItems = {
 	{name = "Ali del Drago", price = 5000, gliderName = "DeltaplanoDrago", image = "rbxassetid://15444155122"},    
 }
 
+local function isOwned(gliderName)
+	local ownedGliders = player:FindFirstChild("OwnedGliders")
+	if not ownedGliders then return false end
+	local owned = string.split(ownedGliders.Value, ",")
+	for _, g in pairs(owned) do
+		if g == gliderName then return true end
+	end
+	return false
+end
+
+local function isEquipped(gliderName)
+	local equippedGlider = player:FindFirstChild("EquippedGlider")
+	return equippedGlider and equippedGlider.Value == gliderName
+end
+
+local function updateButton(buyButton, itemData)
+	if isEquipped(itemData.gliderName) then
+		buyButton.Text = "EQUIPAGGIATO!"
+		buyButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+	elseif isOwned(itemData.gliderName) then
+		buyButton.Text = "EQUIPAGGIA"
+		buyButton.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+	else
+		buyButton.Text = "ACQUISTA: " .. itemData.price .. " C"
+		buyButton.BackgroundColor3 = Color3.fromRGB(50, 180, 50)
+	end
+end
+
+
 local function createShopEntry(itemData)
 	local entryFrame = Instance.new("Frame")
 	entryFrame.Size = UDim2.new(0.95, 0, 0, 80) 
@@ -126,47 +157,41 @@ local function createShopEntry(itemData)
 	btnCorner.CornerRadius = UDim.new(0, 6)
 	btnCorner.Parent = buyButton
 	
+	updateButton(buyButton, itemData)
+	
 	local equippedGlider = player:FindFirstChild("EquippedGlider")
-	if equippedGlider and equippedGlider.Value == itemData.gliderName then
-		buyButton.Text = "EQUIPAGGIATO!"
-		buyButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
-	end
 	if equippedGlider then
-		equippedGlider.Changed:Connect(function(newVal)
-			if newVal == itemData.gliderName then
-				buyButton.Text = "EQUIPAGGIATO!"
-				buyButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
-			else
-				buyButton.Text = "ACQUISTA: " .. itemData.price .. " C"
-				buyButton.BackgroundColor3 = Color3.fromRGB(50, 180, 50)
-			end
+		equippedGlider.Changed:Connect(function()
+			updateButton(buyButton, itemData)
+		end)
+	end
+	local ownedGliders = player:FindFirstChild("OwnedGliders")
+	if ownedGliders then
+		ownedGliders.Changed:Connect(function()
+			updateButton(buyButton, itemData)
 		end)
 	end
 	
 	
 	buyButton.MouseButton1Click:Connect(function()
-		local leaderstats = player:WaitForChild("leaderstats")
-		local coins = leaderstats:FindFirstChild("Coins")
-
-		if coins and coins.Value >= itemData.price then
-			game:GetService("ReplicatedStorage"):WaitForChild("RemoveCoins"):FireServer(itemData.price)
-
-			game:GetService("ReplicatedStorage"):WaitForChild("EquipGlider"):FireServer(itemData.gliderName)
-
-			buyButton.Text = "EQUIPAGGIATO!"
-			buyButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
-		else
-			buyButton.Text = "Monete insufficienti!"
-			buyButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-			task.wait(2)
-			buyButton.Text = "ACQUISTA: " .. itemData.price .. " C"
-			buyButton.BackgroundColor3 = Color3.fromRGB(50, 180, 50)
-			
+		if isEquipped(itemData.gliderName) then
+			return
 		end
+		if isOwned(itemData.gliderName) then
+			equipGlider:FireServer(itemData.gliderName)
+		else
+			local coins = player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild("Coins")
+			if coins and coins.Value >= itemData.price then
+				buyGlider:FireServer(itemData.gliderName, itemData.price)
+			else
+				buyButton.Text = "Monete insufficienti!"
+				buyButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+				task.wait(2)
+				updateButton(buyButton, itemData)
+			end
+		end	
 	end)
-	
 end
-
 for _, item in ipairs(shopItems) do
 	createShopEntry(item)
 end

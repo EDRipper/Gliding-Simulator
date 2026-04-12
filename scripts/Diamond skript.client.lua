@@ -1,6 +1,10 @@
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Player = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local diamondCollected = ReplicatedStorage:WaitForChild("DiamondCollected")
+
+local DiamondConfirmed = ReplicatedStorage:WaitForChild("DiamondConfirmed")
 
 local player = Player.LocalPlayer
 local character = player.Character or player.CharacterAdded:Wait()
@@ -14,12 +18,6 @@ player.CharacterAdded:Connect(function(newChar)
 end)
 
 _G.EffettiGlobali = true
-local SPAWN_AREA = {
-	Min = Vector3.new(-2150, 172, -112),
-	Max = Vector3.new(-262, -291, 39)
-}
-local DIAMOND_DENSITY = 150
-local RESPAWN_DELAY = 3
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "DiamondSystemGui"
@@ -221,162 +219,36 @@ diamonds.Changed:Connect(function(newVal)
 	end)
 end)
 
-if not _G.DiamondsSpawned then
-	_G.DiamondsSpawned = false
-end
-local function waitForCharacter()
-	if not character or not character.Parent then
-		character = player.Character or player.CharacterAdded:Wait()
-		root = character:WaitForChild("HumanoidRootPart")
-	end
-end
-
-local function getRandomPositionInArea()
-	local minX = math.floor(SPAWN_AREA.Min.X)
-	local maxX = math.floor(SPAWN_AREA.Max.X)
-	local minY = math.floor(SPAWN_AREA.Min.Y)
-	local maxY = math.floor(SPAWN_AREA.Max.Y)
-	local minZ = math.floor(SPAWN_AREA.Min.Z)
-	local maxZ = math.floor(SPAWN_AREA.Max.Z)
-
-	print("🔍 Y range:", minY, "to", maxY)
-
-	local rng = Random.new()
-	return Vector3.new(
-		rng:NextInteger(minX, maxX),
-		rng:NextInteger(minY, maxY),
-		rng:NextInteger(minZ, maxZ)
-	)
-end
-
-local function isPositionFree(position)
-	waitForCharacter()
-	local rayParams = RaycastParams.new()
-	rayParams.FilterType = Enum.RaycastFilterType.Blacklist
-	rayParams.FilterDescendantsInstances = {character}
-
-	local region = Region3.new(position - Vector3.new(2, 2, 2), position + Vector3.new(2, 2, 2))
-	region = region:ExpandToGrid(4)
-	local parts = workspace:FindPartsInRegion3(region, nil, 100)
-
-	for _, part in pairs(parts) do
-		if part.CanCollide and part.Name ~= "ActiveDiamond" then
-			return false
-		end
-	end
-	return true
-end
-
-local function createDiamond()
-	local source = game.Workspace:FindFirstChild("Diamante")
-	if not source then
-		warn("Oggetto 'Diamante' non trovato in Workspace!")
-		return
-	end
-
-	local attempts = 0
-	local validPosition = nil
-
-	repeat
-		validPosition = getRandomPositionInArea()
-		attempts = attempts + 1
-	until isPositionFree(validPosition) or attempts > 500
-
-	if attempts > 50 then
-		validPosition = getRandomPositionInArea()
-	end
-
-	local d = source:Clone()
-	d.Parent = game.Workspace
-	d.Name = "ActiveDiamond"
-	d.Position = validPosition
-	print("Diamond spawned a: ", validPosition)
-	d.Anchored = true
-	d.CanCollide = false
-
-	task.spawn(function()
-		while d and d.Parent do
-			d.CFrame = d.CFrame * CFrame.Angles(0, math.rad(3), 0)
-			RunService.RenderStepped:Wait()
-		end
-	end)
-	return d
-end
-
+local lastCollect = 0
 
 RunService.Heartbeat:Connect(function()
-	waitForCharacter()
-	if not root then return end
-	for _, obj in pairs(game.Workspace:GetChildren()) do
-		if obj.Name == "ActiveDiamond" then 
+	if not root or not root.Parent then return end
+	if tick() - lastCollect < 0.1 then return end
+	
+	for _, obj in pairs(workspace:GetChildren()) do
+		if obj.Name == "ActiveDiamond" then
 			if (root.Position - obj.Position).Magnitude < 12 then
-				obj:Destroy()
-				game:GetService("ReplicatedStorage"):WaitForChild("AddDiamonds"):FireServer(1)
-				if _G.EffettiGlobali then
-					collectSound:Play()
-					local p = Instance.new("ParticleEmitter", root)
-					p.Color = ColorSequence.new(Color3.fromRGB(0, 240, 255))
-					p.Size = NumberSequence.new(0.8)
-					p.Rate = 150
-					p.Speed = NumberRange.new(3, 8)
-					p.Lifetime = NumberRange.new(1.5)
-					p.Transparency = NumberSequence.new({
-						NumberSequenceKeypoint.new(0, 0),
-						NumberSequenceKeypoint.new(0.5, 0.3),
-						NumberSequenceKeypoint.new(1, 1)
-					})
-					p:Emit(40)
-					task.delay(2, function() p:Destroy() end)
-				end
+				lastCollect = tick()
+				local diamPos = obj.Position
+				diamondCollected:FireServer(diamPos)
 			end
 		end
 	end
 end)
 
-local function spawnInitialDiamonds()
-	if _G.DiamondsSpawned then
-		print("Diamanti già spawnati, skip")
-		return
-	end
-
-	task.wait(3)
-
-	for _, obj in pairs(game.Workspace:GetChildren()) do
-		if obj.Name == "ActiveDiamond" then
-			obj:Destroy()
-		end
-	end
-
-	for i = 1, DIAMOND_DENSITY do
-		task.spawn(function()
-			createDiamond()
-		end)
-	end
-
-	_G.DiamondsSpawned = true
-	print("Spawned", DIAMOND_DENSITY, "diamanti iniziali")
-end
-
-spawnInitialDiamonds()
-task.spawn(function()
-	while true do
-		task.wait(300)
-
-		local existing = 0
-		for _, obj in pairs(game.Workspace:GetChildren()) do
-			if obj.Name == "ActiveDiamond" then
-				existing = existing + 1
-			end
-		end
-
-		local toSpawn = DIAMOND_DENSITY - existing
-		if toSpawn > 0 then
-			for i = 1, toSpawn do
-				task.spawn(function()
-					createDiamond()
-				end)
-			end
-			print(" Respawnati", toSpawn, "diamanti (Totale target:", DIAMOND_DENSITY, ")")
-		end
-	end
+DiamondConfirmed.OnClientEvent:Connect(function()
+	collectSound:Play()
+	local p = Instance.new("ParticleEmitter", root)
+	p.Color = ColorSequence.new(Color3.fromRGB(0, 240, 255))
+	p.Size = NumberSequence.new(0.8)
+	p.Rate = 150
+	p.Speed = NumberRange.new(3, 8)
+	p.Lifetime = NumberRange.new(1.5)
+	p.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.5, 0.3),
+		NumberSequenceKeypoint.new(1, 1)
+	})
+	p:Emit(40)
+	task.delay(2, function() p:Destroy() end)
 end)

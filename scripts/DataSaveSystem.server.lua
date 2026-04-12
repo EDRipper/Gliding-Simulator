@@ -7,7 +7,8 @@ local PlayerDataStore = DataStoreService:GetDataStore("PlayerData_v1")
 local DEFAULT_DATA = {
 	Coins = 0,
 	Diamonds = 0,
-	EquippedGlider = "GliderModel"
+	EquippedGlider = "GliderModel",
+	OwnedGliders = {"GliderModel"}
 }
 
 local isSaving = {}
@@ -18,6 +19,9 @@ local function loadPlayerData(player)
 		return PlayerDataStore:GetAsync("Player_" .. player.UserId)
 	end)
 	if success and data then
+		if not data.OwnedGliders then
+			data.OwnedGliders = {"GliderModel"}
+		end
 		return data
 	else
 		return DEFAULT_DATA
@@ -35,11 +39,13 @@ local function savePlayerData(player)
 
 	local coins = leaderstats:FindFirstChild("Coins")
 	local diamonds = leaderstats:FindFirstChild("Diamonds")
+	local ownedGliders = player:FindFirstChild("OwnedGliders")
 
 	local dataToSave = {
 		Coins = coins and coins.Value or 0,
 		Diamonds = diamonds and diamonds.Value or 0,
-		EquippedGlider = equippedGlider and equippedGlider.Value or "GliderModel"
+		EquippedGlider = equippedGlider and equippedGlider.Value or "GliderModel",
+		OwnedGliders = ownedGliders and string.split(ownedGliders.Value, ",") or {"GliderModel"}
 	}
 
 	isSaving[player.UserId] = true
@@ -76,7 +82,10 @@ Players.PlayerAdded:Connect(function(player)
 	equippedGlider.Name = "EquippedGlider"
 	equippedGlider.Value = data.EquippedGlider
 	equippedGlider.Parent = player
-
+	local ownedGliders = Instance.new("StringValue")
+	ownedGliders.Name = "OwnedGliders"
+	ownedGliders.Value = table.concat(data.OwnedGliders, ",")
+	ownedGliders.Parent = player
 	dataLoaded[player.UserId] = true
 	print("📥 Caricato " .. player.Name .. ": " .. data.Coins .. " Coins, " .. data.Diamonds .. " Diamonds, " .. data.EquippedGlider)
 end)
