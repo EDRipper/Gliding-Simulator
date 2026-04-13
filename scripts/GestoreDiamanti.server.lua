@@ -80,10 +80,9 @@ diamondCollected.OnServerEvent:Connect(function(player, position)
 	if not char then return end
 	local root = char:FindFirstChild("HumanoidRootPart")
 	if not root then return end
-	if (root.Position - position).Magnitude > 20 then return end
 	for _, obj in pairs(workspace:GetChildren()) do
 		if obj.Name == "ActiveDiamond" then
-			if (obj.Position - position).Magnitude < 5 then
+			if (obj.Position - position).Magnitude < 15 then
 				obj:Destroy()
 				local diamonds = player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild("Diamonds")
 				if diamonds then

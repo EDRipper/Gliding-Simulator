@@ -143,11 +143,22 @@ local function init()
 
 		currentGlider = modelTemplate:Clone()
 		currentGlider.Parent = char
+		if currentGlider.PrimaryPart then
+			currentGlider:PivotTo(root.CFrame)
+		end
+
+		print("Glider clonato:", currentGlider.Name)
+		print("PrimaryPart:", currentGlider.PrimaryPart)
+		if currentGlider.PrimaryPart then
+			print("Posizione PrimaryPart:", currentGlider.PrimaryPart.Position)
+		end
+		print("Posizione root:", root.Position)
+
 		local scie = creaScieAli(currentGlider)
 		local main = currentGlider.PrimaryPart or currentGlider:FindFirstChildWhichIsA("BasePart")
-		local weld = Instance.new("Weld", main)
+		local weld = Instance.new("Weld", root)
 		weld.Part0 = main; weld.Part1 = root
-		weld.C0 = CFrame.new(0, 0.15, 0.4) 
+		weld.C1 = CFrame.new(0, 0.15, 0.4) 
 
 		local attachment = Instance.new("Attachment", root)
 		attachment.Name = "GliderAttachment"
@@ -198,7 +209,7 @@ local function init()
 				velocitaAttuale = velocitaAttuale - (direzioneTarget.Y * stats.PerditaStallo)
 			end
 
-			velocitaAttuale = math.clamp(velocitaAttuale * 0.997, 12, 430)
+			velocitaAttuale = math.clamp(velocitaAttuale * 0.997, 12, stats.VelocitaMax * 1.5)
 
 			alignOri.CFrame = CFrame.lookAt(Vector3.zero, direzioneTarget)
 

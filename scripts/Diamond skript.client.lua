@@ -220,6 +220,7 @@ diamonds.Changed:Connect(function(newVal)
 end)
 
 local lastCollect = 0
+local diamondBasePositions = {}
 
 RunService.Heartbeat:Connect(function()
 	if not root or not root.Parent then return end
@@ -228,6 +229,7 @@ RunService.Heartbeat:Connect(function()
 	for _, obj in pairs(workspace:GetChildren()) do
 		if obj.Name == "ActiveDiamond" then
 			if (root.Position - obj.Position).Magnitude < 12 then
+				print("Diamante trovato, distanza:", (root.Position - obj.Position).Magnitude, "Root pos:", root.Position)
 				lastCollect = tick()
 				local diamPos = obj.Position
 				diamondCollected:FireServer(diamPos)
@@ -251,4 +253,23 @@ DiamondConfirmed.OnClientEvent:Connect(function()
 	})
 	p:Emit(40)
 	task.delay(2, function() p:Destroy() end)
+end)
+
+RunService.Heartbeat:Connect(function()
+	local t = tick()
+	for _, obj in pairs(workspace:GetChildren()) do
+		if obj.Name == "ActiveDiamond" then
+			if not diamondBasePositions[obj] then
+				diamondBasePositions[obj] = obj.Position		
+			end
+			local base = diamondBasePositions[obj]
+			local offsetY = math.sin(t * 3 + base.X * 0.1) * 0.8
+			obj.CFrame = CFrame.new(base.X, base.Y + offsetY, base.Z) * CFrame.fromEulerAnglesXYZ(0, t * 3, 0)
+		end
+	end
+	for obj in pairs(diamondBasePositions) do
+		if not obj.Parent then
+			diamondBasePositions[obj] = nil
+		end
+	end
 end)
