@@ -1,4 +1,5 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ConfigRebirth = require(ReplicatedStorage:WaitForChild("ConfigRebirth"))
 local addCoins = ReplicatedStorage:WaitForChild("AddCoins")
 local addDiamonds = ReplicatedStorage:WaitForChild("AddDiamonds")
 local removeCoins = ReplicatedStorage:WaitForChild("RemoveCoins")
@@ -8,8 +9,10 @@ addCoins.OnServerEvent:Connect(function(player, amount)
 	amount = math.floor(math.abs(amount))
 	if amount <= 0 or amount > 10000 then return end
 	local coins = player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild("Coins")
+	local rebirths = player:FindFirstChild("Rebirths")
+	local moltiplicatore = ConfigRebirth.GetMoltiplicatore(rebirths and rebirths.Value or 0)
 	if coins then
-		coins.Value = coins.Value + amount
+		coins.Value = coins.Value + math.floor(amount * moltiplicatore)
 	end
 end)
 
@@ -18,8 +21,10 @@ addDiamonds.OnServerEvent:Connect(function(player, amount)
 	amount = math.floor(math.abs(amount))
 	if amount <= 0 or amount > 10000 then return end
 	local diamonds = player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild("Diamonds")
+	local rebirths = player:FindFirstChild("Rebirths")
+	local moltiplicatore = ConfigRebirth.GetMoltiplicatore(rebirths and rebirths.Value or 0)
 	if diamonds then
-		diamonds.Value = diamonds.Value + amount
+		diamonds.Value = diamonds.Value + math.floor(amount * moltiplicatore)
 	end
 end)
 
@@ -34,6 +39,7 @@ removeCoins.OnServerEvent:Connect(function(player, amount)
 end)
 
 local equipGlider = ReplicatedStorage:WaitForChild("EquipGlider")
+local rebirthEvent = ReplicatedStorage:WaitForChild("RebirthEvent")
 local buyGlider = ReplicatedStorage:WaitForChild("BuyGlider")
 
 equipGlider.OnServerEvent:Connect(function(player, gliderName)
@@ -69,4 +75,23 @@ buyGlider.OnServerEvent:Connect(function(player, gliderName, price)
 		ownedGliders.Value = ownedGliders.Value .. "," .. gliderName
 		equippedGlider.Value = gliderName
 	end
+end)
+
+rebirthEvent.OnServerEvent:Connect(function(player)
+	local leaderstats = player:FindFirstChild("leaderstats")
+	if not leaderstats then return end
+	local coins = leaderstats:FindFirstChild("Coins")
+	local diamonds = leaderstats:FindFirstChild("Diamonds")
+	local rebirths = player:FindFirstChild("Rebirths")
+	local ownedGliders = player:FindFirstChild("OwnedGliders")
+	local equippedGlider = player:FindFirstChild("EquippedGlider")
+	if not coins or not diamonds or not rebirths then return end
+	local prossimoRebirth = rebirths.Value + 1
+	local costo = ConfigRebirth.GetCosto(prossimoRebirth)
+	if coins.Value < costo then return end
+	coins.Value = 0
+	diamonds.Value = 0
+	if ownedGliders then ownedGliders.Value = "GliderModel" end
+	if equippedGlider then equippedGlider.Value = "GliderModel" end
+	rebirths.Value = rebirths.Value +1
 end)

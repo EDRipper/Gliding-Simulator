@@ -8,7 +8,8 @@ local DEFAULT_DATA = {
 	Coins = 0,
 	Diamonds = 0,
 	EquippedGlider = "GliderModel",
-	OwnedGliders = {"GliderModel"}
+	OwnedGliders = {"GliderModel"},
+	Rebirths = 0
 }
 
 local isSaving = {}
@@ -21,6 +22,9 @@ local function loadPlayerData(player)
 	if success and data then
 		if not data.OwnedGliders then
 			data.OwnedGliders = {"GliderModel"}
+		end
+		if not data.Rebirths then
+			data.Rebirths = 0
 		end
 		return data
 	else
@@ -40,12 +44,14 @@ local function savePlayerData(player)
 	local coins = leaderstats:FindFirstChild("Coins")
 	local diamonds = leaderstats:FindFirstChild("Diamonds")
 	local ownedGliders = player:FindFirstChild("OwnedGliders")
+	local rebirths = player:FindFirstChild("Rebirths")
 
 	local dataToSave = {
 		Coins = coins and coins.Value or 0,
 		Diamonds = diamonds and diamonds.Value or 0,
 		EquippedGlider = equippedGlider and equippedGlider.Value or "GliderModel",
-		OwnedGliders = ownedGliders and string.split(ownedGliders.Value, ",") or {"GliderModel"}
+		OwnedGliders = ownedGliders and string.split(ownedGliders.Value, ",") or {"GliderModel"},
+		Rebirths = rebirths and rebirths.Value or 0
 	}
 
 	isSaving[player.UserId] = true
@@ -55,9 +61,9 @@ local function savePlayerData(player)
 
 	isSaving[player.UserId] = false
 	if success then
-		print("✅ Salvato " .. player.Name .. ": " .. dataToSave.Coins .. " Coins, " .. dataToSave.Diamonds .. " Diamonds")
+		print("Salvato " .. player.Name .. ": " .. dataToSave.Coins .. " Coins, " .. dataToSave.Diamonds .. " Diamonds")
 	else
-		warn("❌ Errore salvataggio per " .. player.Name .. ": " .. tostring(err))
+		warn("Errore salvataggio per " .. player.Name .. ": " .. tostring(err))
 	end
 end
 
@@ -86,8 +92,12 @@ Players.PlayerAdded:Connect(function(player)
 	ownedGliders.Name = "OwnedGliders"
 	ownedGliders.Value = table.concat(data.OwnedGliders, ",")
 	ownedGliders.Parent = player
+	local rebirths = Instance.new("IntValue")
+	rebirths.Name = "Rebirths"
+	rebirths.Value = data.Rebirths
+	rebirths.Parent = player
 	dataLoaded[player.UserId] = true
-	print("📥 Caricato " .. player.Name .. ": " .. data.Coins .. " Coins, " .. data.Diamonds .. " Diamonds, " .. data.EquippedGlider)
+	print("Caricato " .. player.Name .. ": " .. data.Coins .. " Coins, " .. data.Diamonds .. " Diamonds, " .. data.EquippedGlider)
 end)
 
 Players.PlayerRemoving:Connect(function(player)
@@ -107,13 +117,13 @@ task.spawn(function()
 		for _, player in pairs(Players:GetPlayers()) do
 			savePlayerData(player)
 		end
-		print("💾 Backup automatico completato")
+		print("Backup automatico completato")
 	end
 end)
 
 -- Salvataggio prima della chiusura
 game:BindToClose(function()
-	print("⏸️ Server in chiusura...")
+	print(" Server in chiusura...")
 
 	for _, player in pairs(Players:GetPlayers()) do
 		savePlayerData(player)
@@ -125,5 +135,5 @@ game:BindToClose(function()
 		task.wait(5)
 	end
 
-	print("✅ Chiusura completata")
+	print("Chiusura completata")
 end)
