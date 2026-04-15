@@ -4,6 +4,8 @@ local TweenService = game:GetService("TweenService")
 
 local Players = game:GetService("Players")
 
+local ConfigRebirth = require(game:GetService("ReplicatedStorage"):WaitForChild("ConfigRebirth"))
+
 
 local player = Players.LocalPlayer
 
@@ -17,6 +19,9 @@ local root = character:WaitForChild("HumanoidRootPart")
 local leaderstats = player:WaitForChild("leaderstats")
 
 local coins = leaderstats:WaitForChild("Coins")
+
+local rebirths = player:WaitForChild("Rebirths")
+
 
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -40,6 +45,8 @@ local effettiAttivi = true
 
 
 local function spawnPopup()
+	local moltiplicatore = ConfigRebirth.GetMoltiplicatore(rebirths.Value)
+	local guadagno = math.floor(1 * moltiplicatore * 100) / 100
 
 	if not effettiAttivi then return end
 
@@ -53,7 +60,7 @@ local function spawnPopup()
 
 	p.Position = UDim2.new(rx, 0, ry, 0)
 
-	p.Text = "+1 Coin"
+	p.Text = "+" .. guadagno .. ""
 
 	p.TextColor3 = Color3.fromRGB(255, 215, 0)
 
@@ -131,10 +138,10 @@ RunService.Heartbeat:Connect(function(dt)
 
 			if pos.X <= lastCoinX - 10 then
 
+			
 				game:GetService("ReplicatedStorage"):WaitForChild("AddCoins"):FireServer(1)
-
+				
 				lastCoinX = pos.X
-
 				spawnPopup()
 
 			end

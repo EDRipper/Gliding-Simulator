@@ -213,9 +213,16 @@ local function init()
 
 			alignOri.CFrame = CFrame.lookAt(Vector3.zero, direzioneTarget)
 
-			local efficienza = math.clamp((velocitaAttuale - 20) / 65, 0.1, 1.2)
-			local spintaSalita = (direzioneTarget.Y > 0) and (direzioneTarget.Y * (velocitaAttuale * stats.EfficienzaSalita) * efficienza) or (direzioneTarget.Y * (velocitaAttuale * 0.45))
-
+			local spintaSalita = 0
+			if direzioneTarget.Y > 0 then
+				local perditaVelocita = direzioneTarget.Y * stats.PerditaStallo * (velocitaAttuale / stats.VelocitaMax) * 0.15 
+				velocitaAttuale = velocitaAttuale - perditaVelocita
+				local efficienza = math.clamp((velocitaAttuale - 30) / stats.VelocitaMax, 0, 0.8)
+				spintaSalita = direzioneTarget.Y * velocitaAttuale * stats.EfficienzaSalita * efficienza * 0.6
+				spintaSalita = math.clamp(spintaSalita, 0, stats.VelocitaMax * 0.8)
+			else
+				spintaSalita = direzioneTarget.Y * (velocitaAttuale * 0.45)
+			end
 			velocity.VectorVelocity = (root.CFrame.LookVector * velocitaAttuale) + Vector3.new(0, -26 + spintaSalita, 0)
 
 			windSound.Volume = math.clamp(velocitaAttuale / 220, 0, 0.8)

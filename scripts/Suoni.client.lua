@@ -7,7 +7,7 @@ local coins = leaderstats:WaitForChild("Coins")
 local ultimoValore = coins.Value
 local comboCount = 0
 local lastGainTime = 0
-local lastComboSoundTime = 0 -- Variabile per il cooldown del suono
+local lastComboSoundTime = 0 
 
 coins.Changed:Connect(function(nuovoValore)
 	local sGuadagno = SoundService:FindFirstChild("Suonoottenimento")
@@ -25,7 +25,6 @@ coins.Changed:Connect(function(nuovoValore)
 		lastGainTime = currentTime
 
 		if comboCount >= 3 and sCombo then
-			-- Suona solo se sono passati almeno 2 secondi dall'ultima volta
 			if (currentTime - lastComboSoundTime) >= 2 then
 				lastComboSoundTime = currentTime
 				sCombo:Play()
@@ -36,7 +35,7 @@ coins.Changed:Connect(function(nuovoValore)
 					task.wait(5)
 					if tick() - lastGainTime >= 5 then
 						sCombo:Stop()
-						lastComboSoundTime = 0 -- Resetta il cooldown quando si ferma
+						lastComboSoundTime = 0
 					end
 				end
 			end)
