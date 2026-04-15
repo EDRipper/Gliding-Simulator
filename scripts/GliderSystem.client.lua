@@ -215,15 +215,17 @@ local function init()
 
 			local spintaSalita = 0
 			if direzioneTarget.Y > 0 then
-				local perditaVelocita = direzioneTarget.Y * stats.PerditaStallo * (velocitaAttuale / stats.VelocitaMax) * 0.15 
+				local perditaVelocita = direzioneTarget.Y * stats.PerditaStallo * (velocitaAttuale / stats.VelocitaMax) * 0.05 
 				velocitaAttuale = velocitaAttuale - perditaVelocita
 				local efficienza = math.clamp((velocitaAttuale - 30) / stats.VelocitaMax, 0, 0.8)
-				spintaSalita = direzioneTarget.Y * velocitaAttuale * stats.EfficienzaSalita * efficienza * 0.6
-				spintaSalita = math.clamp(spintaSalita, 0, stats.VelocitaMax * 0.8)
+				spintaSalita = direzioneTarget.Y * velocitaAttuale * stats.EfficienzaSalita * efficienza * 1.2
+				spintaSalita = math.clamp(spintaSalita, 0, stats.VelocitaMax * 1.5
+					
+				)
 			else
 				spintaSalita = direzioneTarget.Y * (velocitaAttuale * 0.45)
 			end
-			velocity.VectorVelocity = (root.CFrame.LookVector * velocitaAttuale) + Vector3.new(0, -26 + spintaSalita, 0)
+			velocity.VectorVelocity = (root.CFrame.LookVector * velocitaAttuale) + Vector3.new(0, -40 + spintaSalita, 0)
 
 			windSound.Volume = math.clamp(velocitaAttuale / 220, 0, 0.8)
 			for _, trail in pairs(scie) do

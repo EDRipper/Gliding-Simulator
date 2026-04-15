@@ -1,0 +1,7 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local OpenRebirthShop = ReplicatedStorage:WaitForChild("OpenRebirthShop")
+local rebirthPart = workspace:WaitForChild("Rebirths")
+local prompt = rebirthPart:WaitForChild("ProximityPrompt")
+prompt.Triggered:Connect(function(player)
+	OpenRebirthShop:FireClient(player)
+end)

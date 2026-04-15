@@ -1,7 +1,6 @@
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local OpenRebirthShop = ReplicatedStorage:WaitForChild("OpenRebirthShop")
-local rebirthPart = workspace:WaitForChild("Rebirths")
-local prompt = rebirthPart:WaitForChild("ProximityPrompt")
-prompt.Triggered:Connect(function(player)
-	OpenRebirthShop:FireClient(player)
-end)
+while true do
+script.Parent.CFrame = script.Parent.CFrame * CFrame.fromEulerAnglesXYZ(0,0.01,0)
+wait(0.01)
+script.Parent.CFrame = script.Parent.CFrame * CFrame.fromEulerAnglesXYZ(0,0.01,0)
+wait(0.01)
+end
