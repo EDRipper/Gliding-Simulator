@@ -9,7 +9,11 @@ local DEFAULT_DATA = {
 	Diamonds = 0,
 	EquippedGlider = "GliderModel",
 	OwnedGliders = {"GliderModel"},
-	Rebirths = 0
+	Rebirths = 0,
+	Pets = {},
+	EquippedPets = {},
+	PetSlots = 40,
+	EquippedPetSlots = 3
 }
 
 local isSaving = {}
@@ -26,6 +30,10 @@ local function loadPlayerData(player)
 		if not data.Rebirths then
 			data.Rebirths = 0
 		end
+		if not data.Pets then data.Pets = {} end
+		if not data.EquippedPets then data.EquippedPets = {} end
+		if not data.PetSlots then data.PetSlots = 40 end
+		if not data.EquippedPetSlots then data.EquippedPetSlots = 3 end
 		return data
 	else
 		return DEFAULT_DATA
@@ -45,13 +53,21 @@ local function savePlayerData(player)
 	local diamonds = leaderstats:FindFirstChild("Diamonds")
 	local ownedGliders = player:FindFirstChild("OwnedGliders")
 	local rebirths = player:FindFirstChild("Rebirths")
+	local petsValue = player:FindFirstChild("Pets")
+	local equippedPetsValue = player:FindFirstChild("EquippedPets")
+	local petSlots = player:FindFirstChild("PetSlots")
+	local equippedPetSlots = player:FindFirstChild("EquippedPetSlots")
 
 	local dataToSave = {
 		Coins = coins and coins.Value or 0,
 		Diamonds = diamonds and diamonds.Value or 0,
 		EquippedGlider = equippedGlider and equippedGlider.Value or "GliderModel",
 		OwnedGliders = ownedGliders and string.split(ownedGliders.Value, ",") or {"GliderModel"},
-		Rebirths = rebirths and rebirths.Value or 0
+		Rebirths = rebirths and rebirths.Value or 0,
+		Pets = petsValue and game:GetService("HttpService"):JSONDecode(petsValue.Value) or {},
+		EquippedPets = equippedPetsValue and game:GetService("HttpService"):JSONDecode(equippedPetsValue.Value) or {},
+		PetSlots = petSlots and petSlots.Value or 40,
+		EquippedPetSlots = equippedPetSlots and equippedPetSlots.Value or 3
 	}
 
 	isSaving[player.UserId] = true
@@ -96,6 +112,28 @@ Players.PlayerAdded:Connect(function(player)
 	rebirths.Name = "Rebirths"
 	rebirths.Value = data.Rebirths
 	rebirths.Parent = player
+	local petsValue = Instance.new("StringValue")
+	petsValue.Name = "Pets"
+	petsValue.Value = game:GetService("HttpService"):JSONEncode(data.Pets)
+	petsValue.Parent = player
+	
+	local equippedPetsValue = Instance.new("StringValue")
+	equippedPetsValue.Name = "EquippedPets"
+	equippedPetsValue.Value = game:GetService("HttpService"):JSONEncode(data.EquippedPets)
+	equippedPetsValue.Parent = player
+	
+	local petSlots = Instance.new("IntValue")
+	petSlots.Name = "PetSlots"
+	petSlots.Value = data.PetSlots
+	petSlots.Parent = player
+	
+	local equippedPetSlots = Instance.new("IntValue")
+	equippedPetSlots.Name = "EquippedPetSlots"
+	equippedPetSlots.Value = data.EquippedPetSlots
+	equippedPetSlots.Parent = player
+	
+	
+	
 	dataLoaded[player.UserId] = true
 	print("Caricato " .. player.Name .. ": " .. data.Coins .. " Coins, " .. data.Diamonds .. " Diamonds, " .. data.EquippedGlider)
 end)

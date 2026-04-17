@@ -3,6 +3,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
+local HttpService = game:GetService("HttpService")
+local petsValue = player:WaitForChild("Pets")
+local equippedPetsValue = player:WaitForChild("EquippedPets")
+local petSlots = player:WaitForChild("PetSlots")
+local equippedPetSlots = player:WaitForChild("EquippedPetSlots")
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "PetSystemGui"
@@ -15,6 +20,7 @@ petButton.Size = UDim2.new(0, 45, 0, 45)
 petButton.AnchorPoint = Vector2.new(1, 0.5)
 petButton.Position = UDim2.new(1, -10, 0.50, 0)
 petButton.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+petButton.BackgroundTransparency = 0.3
 petButton.Text = ""
 petButton.Parent = screenGui
 Instance.new("UICorner", petButton).CornerRadius = UDim.new(0, 10)
@@ -36,7 +42,7 @@ petGui.Parent = playerGui
 
 local petMain = Instance.new("Frame")
 petMain.Name = "PetMain"
-petMain.Size = UDim2.new(0, 500, 0, 400)
+petMain.Size = UDim2.new(0.6, 0, 0.7, 0)
 petMain.Position = UDim2.new(0.5, 0, 0.5, 0)
 petMain.AnchorPoint = Vector2.new(0.5, 0.5)
 petMain.BackgroundColor3 = Color3.fromRGB(30, 50, 30)
@@ -67,9 +73,61 @@ petClose.TextColor3 = Color3.new(1, 1, 1)
 petClose.Parent = petTitle
 Instance.new("UICorner", petClose).CornerRadius = UDim.new(0, 8)
 
+local infoBar = Instance.new("Frame")
+infoBar.Size = UDim2.new(1, 0, 0, 35)
+infoBar.Position = UDim2.new(0, 0, 0, 50)
+infoBar.BackgroundColor3 = Color3.fromRGB(35, 55, 35)
+infoBar.Parent = petMain
+
+local petCountLabel = Instance.new("TextLabel")
+petCountLabel.Size = UDim2.new(0.25, 0, 1, 0)
+petCountLabel.Position = UDim2.new(0.02, 0, 0, 0)
+petCountLabel.BackgroundTransparency = 1
+petCountLabel.Font = Enum.Font.GothamBold
+petCountLabel.TextColor3 = Color3.fromRGB(200, 255, 200)
+petCountLabel.TextSize = 13
+petCountLabel.TextXAlignment = Enum.TextXAlignment.Left
+petCountLabel.Text = "Pet: 0/40"
+petCountLabel.Parent = infoBar
+
+local buyPetSlots = Instance.new("TextButton")
+buyPetSlots.Size = UDim2.new(0, 120, 0, 25)
+buyPetSlots.Position = UDim2.new(0.27, 0, 0.5, 0)
+buyPetSlots.AnchorPoint = Vector2.new(0, 0.5)
+buyPetSlots.BackgroundColor3 = Color3.fromRGB(50, 18, 50)
+buyPetSlots.Font = Enum.Font.GothamBold
+buyPetSlots.TextColor3 = Color3.new(1, 1, 1)
+buyPetSlots.TextSize = 11
+buyPetSlots.Text = "+40 Spazi (R$)"
+buyPetSlots.Parent = infoBar
+Instance.new("UICorner", buyPetSlots).CornerRadius = UDim.new(0, 6)
+
+local equippedCountLabel = Instance.new("TextLabel")
+equippedCountLabel.Size = UDim2.new(0.2, 0, 1, 0)
+equippedCountLabel.Position = UDim2.new(0.52, 0, 0, 0)
+equippedCountLabel.BackgroundTransparency = 1
+equippedCountLabel.Font = Enum.Font.GothamBold
+equippedCountLabel.TextColor3 = Color3.fromRGB(255, 255, 150)
+equippedCountLabel.TextSize = 13
+equippedCountLabel.TextXAlignment = Enum.TextXAlignment.Left
+equippedCountLabel.Text = "Equip: 0/3"
+equippedCountLabel.Parent = infoBar
+
+local buyEquipSlots = Instance.new("TextButton")
+buyEquipSlots.Size = UDim2.new(0, 120, 0, 25)
+buyEquipSlots.Position = UDim2.new(0.73, 0, 0.5, 0)
+buyEquipSlots.AnchorPoint = Vector2.new(0, 0.5)
+buyEquipSlots.BackgroundColor3 = Color3.fromRGB(180, 150, 50)
+buyEquipSlots.Font = Enum.Font.GothamBold
+buyEquipSlots.TextColor3 = Color3.new(1, 1, 1)
+buyEquipSlots.TextSize = 11
+buyEquipSlots.Text = "+1 Equip (R$)"
+buyEquipSlots.Parent = infoBar
+Instance.new("UICorner", buyEquipSlots).CornerRadius = UDim.new(0, 6)
+
 local petScroll = Instance.new("ScrollingFrame")
-petScroll.Size = UDim2.new(0.95, 0, 0.82, 0)
-petScroll.Position = UDim2.new(0.5, 0, 0.55, 0)
+petScroll.Size = UDim2.new(0.95, 0, 0.75, 0)
+petScroll.Position = UDim2.new(0.5, 0, 0.58, 0)
 petScroll.AnchorPoint = Vector2.new(0.5, 0.5)
 petScroll.BackgroundTransparency = 1
 petScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
@@ -93,8 +151,8 @@ noPetLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
 noPetLabel.TextSize = 16
 noPetLabel.Text = "Non hai ancora nessun pet!"
 noPetLabel.Parent = petMain
-noPetLabel.Position = UDim2.new(0, 0, 0.5, 0)
-noPetLabel.AnchorPoint = Vector2.new(0, 0.5)
+noPetLabel.Position = UDim2.new(0.5, 0, 0.6, 0)
+noPetLabel.AnchorPoint = Vector2.new(0.5, 0.5)
 
 local sellConfirm = Instance.new("Frame")
 sellConfirm.Size = UDim2.new(0, 280, 0, 140)
@@ -143,8 +201,58 @@ sellNo.ZIndex = 11
 sellNo.Parent = sellConfirm
 Instance.new("UICorner", sellNo).CornerRadius = UDim.new(0, 8)
 
+
+local function aggiornaContatori()
+	local pets = HttpService:JSONDecode(petsValue.Value)
+	local equipped = HttpService:JSONDecode(equippedPetsValue.Value)
+	petCountLabel.Text = "Pet: " .. #pets .. "/" .. petSlots.Value
+	equippedCountLabel.Text = "Equip: " .. #equipped .. "/" .. equippedPetSlots.Value
+	noPetLabel.Visible = #pets == 0
+end
+
+local function aggiornaPetList()
+	for _, child in pairs(petScroll:GetChildren()) do
+		if child:IsA("Frame") then
+		 	child:Destroy()
+		end
+	end
+	local pets = HttpService:JSONDecode(petsValue.Value)
+	local equipped = HttpService:JSONDecode(equippedPetsValue.Value)
+	for i, pet in ipairs(pets) do
+		local slot = Instance.new("Frame")
+		slot.Size = UDim2.new(0, 55, 0, 55)
+		slot.BackgroundColor3 = Color3.fromRGB(50, 70, 50)
+		slot.LayoutOrder = i
+		slot.Parent = petScroll
+		Instance.new("UICorner", slot).CornerRadius = UDim.new(0, 8)
+		local isEquipped = false
+		for _ , eq in pairs(equipped) do
+			if eq == pet.id then isEquipped = true end
+		end
+		if isEquipped then
+			local eqStroke = Instance.new("UIStroke", slot)
+			eqStroke.Color = Color3.fromRGB(255, 255, 0)
+			eqStroke.Thickness = 2
+		end
+		local petIcon = Instance.new("ImageLabel")
+		petIcon.Size = UDim2.new(0.8, 0, 0.8, 0)
+		petIcon.Position = UDim2.new(0.5, 0, 0.5, 0)
+		petIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+		petIcon.BackgroundTransparency = 1
+		petIcon.Image = pet.image or ""
+		petIcon.ScaleType = Enum.ScaleType.Fit
+		petIcon.Parent = slot
+	end
+	aggiornaContatori()
+end
+
 petButton.MouseButton1Click:Connect(function()
-	petGui.Enabled = not petGui.Enabled
+	if petGui.Enabled then
+		petGui.Enabled = false
+	else
+		aggiornaPetList()
+		petGui.Enabled = true
+	end
 end)
 
 petClose.MouseButton1Click:Connect(function()
@@ -154,3 +262,18 @@ end)
 sellNo.MouseButton1Click:Connect(function()
 	sellConfirm.Visible = false
 end)
+
+petsValue.Changed:Connect(function()
+	if petGui.Enabled then
+		aggiornaPetList()
+	end
+end)
+
+equippedPetsValue.Changed:Connect(function()
+	if petGui.Enabled then
+		aggiornaPetList()
+	end
+end)
+
+petSlots.Changed:Connect(aggiornaContatori)
+equippedPetSlots.Changed:Connect(aggiornaContatori)
