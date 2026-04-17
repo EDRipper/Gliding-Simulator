@@ -4,25 +4,25 @@ local Z_MAX = 41
 
 local CONFIG_DELTAPLANI = {
 	["GliderModel"] = {
-		VelocitaMax = 125,
-		Accelerazione = 75,
-		Manovrabilita = 200,
-		EfficienzaSalita = 1.15,
-		PerditaStallo = 9.5
-	},
-	["DeltaplanoVeloce"] = {
-		VelocitaMax = 190,
-		Accelerazione = 110,
-		Manovrabilita = 280,
-		EfficienzaSalita = 1.3,
-		PerditaStallo = 12.0
-	},
-	["DeltaplanoLeggero"] = {
 		VelocitaMax = 100,
 		Accelerazione = 50,
-		Manovrabilita = 250,
-		EfficienzaSalita = 1.5,
+		Manovrabilita = 100,
+		EfficienzaSalita = 1,
 		PerditaStallo = 6.0
+	},
+	["DeltaplanoVeloce"] = {
+		VelocitaMax = 150,
+		Accelerazione = 75,
+		Manovrabilita = 150,
+		EfficienzaSalita = 1,
+		PerditaStallo = 7.0
+	},
+	["DeltaplanoLeggero"] = {
+		VelocitaMax = 250,
+		Accelerazione = 125,
+		Manovrabilita = 250,
+		EfficienzaSalita = 0.5,
+		PerditaStallo = 10.0
 	}
 }
 
