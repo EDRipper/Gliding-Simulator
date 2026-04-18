@@ -69,6 +69,7 @@ petClose.Position = UDim2.new(0.97, 0, 0.5, 0)
 petClose.AnchorPoint = Vector2.new(1, 0.5)
 petClose.BackgroundColor3 = Color3.fromRGB(220, 40, 40)
 petClose.Font = Enum.Font.LuckiestGuy
+petClose.TextSize = 18
 petClose.TextColor3 = Color3.new(1, 1, 1)
 petClose.Parent = petTitle
 Instance.new("UICorner", petClose).CornerRadius = UDim.new(0, 8)
