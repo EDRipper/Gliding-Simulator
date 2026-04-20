@@ -1,5 +1,5 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = {}
-
 Config.Costi = {
 	[1] = 1000,
 	[2] = 2000,
