@@ -1,20 +1,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage") 
 local HttpService = game:GetService("HttpService")
 local ConfigPets = require(ReplicatedStorage:WaitForChild("ConfigPets"))
+local MarketplaceService = game:GetService("MarketplaceService")
+local GAMEPASS_ID = 0
 
 for eggName, eggInfo in pairs(ConfigPets.Uova) do
 	local eggPart = workspace:FindFirstChild(eggName)
 	if eggPart then
-		local prompt = eggPart:FindFirstChild("ProximityPrompt")
-		if not prompt then
-			prompt = Instance.new("ProximityPrompt")
-			prompt.Parent = eggPart
-		end
-		prompt.ActionText = "Apri " .. eggInfo.nome
-		prompt.ObjectText = eggInfo.prezzo .. " " .. eggInfo.valuta
-		prompt.MaxActivationDistance = 10
-		prompt.HoldDuration = 0.5
-		prompt.Triggered:Connect(function(player)
+		local function apriUovo(player)
 			local leaderstats = player:FindFirstChild("leaderstats")
 			if not leaderstats then return end
 			local rebirths = player:FindFirstChild("Rebirths")
@@ -38,7 +31,47 @@ for eggName, eggInfo in pairs(ConfigPets.Uova) do
 			petsValue.Value = HttpService:JSONEncode(pets)
 			local petResultEvent = ReplicatedStorage:FindFirstChild("PetResult")
 			if petResultEvent then
-				petResultEvent:FireClient(player, petName)
+				petResultEvent:FireClient(player, petName, eggName)
+			end
+		end
+		local prompt1 = eggPart:FindFirstChild("ProximityPrompt1")
+		if not prompt1 then
+			prompt1 = Instance.new("ProximityPrompt")
+			prompt1.Name = "ProximityPrompt1"
+			prompt1.Parent = eggPart
+		end
+		prompt1.ActionText = "Apri 1 (" .. eggInfo.prezzo .. " " .. eggInfo.valuta .. ")"
+		prompt1.ObjectText = eggInfo.nome
+		prompt1.MaxActivationDistance = 10
+		prompt1.HoldDuration = 0
+		prompt1.KeyboardKeyCode = Enum.KeyCode.E
+		
+		local prompt2 = eggPart:FindFirstChild("ProximityPrompt2")
+		if not prompt2 then
+			prompt2 = Instance.new("ProximityPrompt")
+			prompt2.Name = "ProximityPrompt2"
+			prompt2.Parent = eggPart
+		end
+		prompt2.ActionText = "Apri 3 (Gamepass)"
+		prompt2.ObjectText = eggInfo.nome
+		prompt2.MaxActivationDistance = 10
+		prompt2.HoldDuration = 0
+		prompt2.KeyboardKeyCode = Enum.KeyCode.R
+		prompt1.Triggered:Connect(function(player)
+			apriUovo(player)
+		end)
+		
+		prompt2.Triggered:Connect(function(player)
+			if GAMEPASS_ID == 0 then return end
+			local success, ownsPass = pcall(function()
+				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, GAMEPASS_ID)
+			end)
+			if success and ownsPass then 
+				for i = 1, 3 do
+					apriUovo(player)
+				end
+			else
+				MarketplaceService:PromptGamePassPurchase(player, GAMEPASS_ID)
 			end
 		end)
 	end

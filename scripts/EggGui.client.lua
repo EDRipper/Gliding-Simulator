@@ -105,115 +105,119 @@ for eggName, eggInfo in pairs(ConfigPets.Uova) do
 		petChance.Text = petData.probabilita .. "%"
 		petChance.Parent = petSlot
 	end
-	
-	local buttonFrame = Instance.new("Frame")
-	buttonFrame.Size = UDim2.new(1, 0, 0, 80)
-	buttonFrame.Position = UDim2.new(0, 0, 0, 228)
-	buttonFrame.BackgroundTransparency = 1
-	buttonFrame.Parent = mainFrame
-	
-	local buy1Layout = Instance.new("UIListLayout")
-	buy1Layout.FillDirection = Enum.FillDirection.Horizontal
-	buy1Layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	buy1Layout.VerticalAlignment = Enum.VerticalAlignment.Center
-	buy1Layout.Padding = UDim.new(0, 10)
-	buy1Layout.Parent = buttonFrame
-	
-	local buy1Btn = Instance.new("TextButton")
-	buy1Btn.Size = UDim2.new(0, 110, 0, 45)
-	buy1Btn.TextSize = 14
-	buy1Btn.BackgroundColor3 = eggInfo.compra1Colore
-	buy1Btn.Font = Enum.Font.LuckiestGuy
-	buy1Btn.TextColor3 = Color3.new(1, 1, 1)
-	buy1Btn.Text = "Compra 1\n" .. eggInfo.prezzo .. " " .. eggInfo.valuta
-	buy1Btn.Parent = buttonFrame
-	Instance.new("UICorner", buy1Btn).CornerRadius = UDim.new(0, 8)
-	
-	local buy3Btn = Instance.new("TextButton")
-	buy3Btn.Size = UDim2.new(0, 110, 0, 45)
-	buy3Btn.BackgroundColor3 = eggInfo.compra3Colore
-	buy3Btn.Font = Enum.Font.LuckiestGuy
-	buy3Btn.TextColor3 = Color3.new(1, 1, 1)
-	buy3Btn.TextSize = 14
-	buy3Btn.Text = "Compra 3\n(Gamepass)"
-	buy3Btn.Parent = buttonFrame
-	Instance.new("UICorner", buy3Btn).CornerRadius = UDim.new(0, 8)
 end
 
-local resultFrame = Instance.new("Frame")
-resultFrame.Size = UDim2.new(0, 300, 0, 200)
-resultFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
-resultFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-resultFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
-resultFrame.Visible = false
-resultFrame.ZIndex = 10
-resultFrame.Parent = eggScreenGui
-Instance.new("UICorner", resultFrame).CornerRadius = UDim.new(0, 14)
 
-local resultStroke = Instance.new("UIStroke", resultFrame)
-resultStroke.Thickness = 2
 
-local resultTitle = Instance.new("TextLabel")
-resultTitle.Size = UDim2.new(1, 0, 0, 40)
-resultTitle.BackgroundTransparency = 1
-resultTitle.Font = Enum.Font.LuckiestGuy
-resultTitle.TextSize = 22
-resultTitle.Text = "HAI OTTENUTO!"
-resultTitle.ZIndex = 11
-resultTitle.Parent = resultFrame
+local TweenService = game:GetService("TweenService")
 
-local resultIcon = Instance.new("ImageLabel")
-resultIcon.Size = UDim2.new(0, 80, 0, 80)
-resultIcon.Position = UDim2.new(0.5, 0, 0, 45)
-resultIcon.AnchorPoint = Vector2.new(0.5, 0)
-resultIcon.BackgroundTransparency = 1
-resultIcon.ZIndex = 11
-resultIcon.ScaleType = Enum.ScaleType.Fit
-resultIcon.Parent = resultFrame
-
-local resultName = Instance.new("TextLabel")
-resultName.Size = UDim2.new(1, 0, 0, 25)
-resultName.Position = UDim2.new(0, 0, 0, 130)
-resultName.BackgroundTransparency = 1
-resultName.Font = Enum.Font.LuckiestGuy
-resultName.TextSize = 18
-resultName.ZIndex = 11
-resultName.Parent = resultFrame
-
-local resultRarita = Instance.new("TextLabel")
-resultRarita.Size = UDim2.new(1, 0, 0, 20)
-resultRarita.Position = UDim2.new(0, 0, 0, 155)
-resultRarita.BackgroundTransparency = 1
-resultRarita.Font = Enum.Font.GothamBold
-resultRarita.TextSize = 14
-resultRarita.ZIndex = 11
-resultRarita.Parent = resultFrame
-
-local resultClose = Instance.new("TextButton")
-resultClose.Size = UDim2.new(0, 35, 0, 35)
-resultClose.Position = UDim2.new(0.97, 0, 0, 5)
-resultClose.AnchorPoint = Vector2.new(1, 0)
-resultClose.BackgroundColor3 = Color3.fromRGB(220, 40, 40)
-resultClose.Font = Enum.Font.LuckiestGuy
-resultClose.TextSize = 18
-resultClose.Text = "X"
-resultClose.ZIndex = 11
-resultClose.Parent = resultFrame
-Instance.new("UICorner", resultClose).CornerRadius = UDim.new(0, 8)
-
-resultClose.MouseButton1Click:Connect(function()
-	resultFrame.Visible = false
-end)
-
-petResultEvent.OnClientEvent:Connect(function(petName)
+petResultEvent.OnClientEvent:Connect(function(petName, eggName)
 	local petInfo = ConfigPets.GetPetInfo(petName)
 	if not petInfo then return end
 	local raritaColore = ConfigPets.GetRaritaColore(petInfo.rarita)
-	resultStroke.Color = raritaColore
-	resultIcon.Image = petInfo.image
-	resultName.Text = petInfo.nome
-	resultName.TextColor3 = Color3.new(1, 1, 1)
-	resultRarita.Text = petInfo.rarita
-	resultRarita.TextColor3 = raritaColore
-	resultFrame.Visible = true
+	local eggInfo = ConfigPets.GetEggInfo(eggName)
+	
+	local eggAnim = Instance.new("Frame")
+	eggAnim.Size = UDim2.new(1, 0, 1, 0)
+	eggAnim.BackgroundColor3 = Color3.new(1, 1, 1)
+	eggAnim.BackgroundTransparency = 0
+	eggAnim.ZIndex = 20
+	eggAnim.Parent = eggScreenGui
+	
+	local eggImg = Instance.new("ImageLabel")
+	eggImg.Size = UDim2.new(0, 150, 0, 150)
+	eggImg.Position = UDim2.new(0.5, 0, 0.4, 0)
+	eggImg.AnchorPoint = Vector2.new(0.5, 0.5)
+	eggImg.BackgroundTransparency = 1
+	eggImg.Image = eggInfo and eggInfo.image or ""
+	eggImg.ScaleType = Enum.ScaleType.Fit
+	eggImg.ZIndex = 21
+	eggImg.Parent = eggAnim
+	
+	task.wait(0.1)
+	TweenService:Create(eggImg, TweenInfo.new(0.3, Enum.EasingStyle.Back), {Rotation = 15}):Play()
+	task.wait(0.3)
+	TweenService:Create(eggImg, TweenInfo.new(0.2, Enum.EasingStyle.Back), {Rotation = -15}):Play()
+	task.wait(0.2)
+	TweenService:Create(eggImg, TweenInfo.new(0.2, Enum.EasingStyle.Back), {Rotation = 20}):Play()
+	task.wait(0.3)
+	TweenService:Create(eggImg, TweenInfo.new(0.15, Enum.EasingStyle.Back), {Rotation = -20}):Play()
+	task.wait(0.15)
+	TweenService:Create(eggImg, TweenInfo.new(0.2), {Size = UDim2.new(0, 300, 0, 300), ImageTransparency = 1}):Play()
+	eggAnim.BackgroundColor3 = raritaColore
+	TweenService:Create(eggAnim, TweenInfo.new(0.3), {BackgroundTransparency = 0.3}):Play()
+	task.wait(0.3)
+	eggImg:Destroy()
+	
+	local petImg = Instance.new("ImageLabel")
+	petImg.Size = UDim2.new(0, 0, 0, 0)
+	petImg.Position = UDim2.new(0.5, 0, 0.35, 0)
+	petImg.AnchorPoint = Vector2.new(0.5, 0.5)
+	petImg.BackgroundTransparency = 1
+	petImg.Image = petInfo.image
+	petImg.ScaleType = Enum.ScaleType.Fit
+	petImg.ZIndex = 21
+	petImg.Parent = eggAnim
+	TweenService:Create(petImg, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 150, 0, 150)}):Play()
+	task.wait(0.4)
+	
+	local nameLabel = Instance.new("TextLabel")
+	nameLabel.Size = UDim2.new(1, 0, 0, 30)
+	nameLabel.Position = UDim2.new(0, 0, 0.55, 0)
+	nameLabel.BackgroundTransparency = 1
+	nameLabel.Font = Enum.Font.LuckiestGuy
+	nameLabel.TextColor3 = Color3.new(1, 1, 1)
+	nameLabel.TextSize = 28
+	nameLabel.Text = petInfo.nome
+	nameLabel.ZIndex = 21
+	nameLabel.Parent = eggAnim
+	
+	local rarLabel = Instance.new("TextLabel")
+	rarLabel.Size = UDim2.new(1, 0, 0, 25)
+	rarLabel.Position = UDim2.new(0, 0, 0.62, 0)
+	rarLabel.BackgroundTransparency = 1
+	rarLabel.Font = Enum.Font.GothamBold
+	rarLabel.TextColor3 = raritaColore
+	rarLabel.TextSize = 20
+	rarLabel.Text = petInfo.rarita
+	rarLabel.ZIndex = 21
+	rarLabel.Parent = eggAnim
+	
+	local multLabel = Instance.new("TextLabel")
+	multLabel.Size = UDim2.new(1, 0, 0, 20)
+	multLabel.Position = UDim2.new(0, 0, 0.68, 0)
+	multLabel.BackgroundTransparency = 1
+	multLabel.Font = Enum.Font.GothamBold
+	multLabel.TextColor3 = Color3.fromRGB(255, 215, 0)
+	multLabel.TextSize = 16
+	multLabel.Text = "Coins x" .. petInfo.moltiplicatoreCoins .. " | Diamanti x" .. petInfo.moltiplicatoreDiamanti
+	multLabel.ZIndex = 21
+	multLabel.Parent = eggAnim
+	
+	local okBtn = Instance.new("TextButton")
+	okBtn.Size = UDim2.new(0, 120, 0, 40)
+	okBtn.Position = UDim2.new(0.5, 0, 0.78, 0)
+	okBtn.AnchorPoint = Vector2.new(0.5, 0)
+	okBtn.BackgroundColor3 = raritaColore
+	okBtn.Font = Enum.Font.LuckiestGuy
+	okBtn.TextColor3 = Color3.new(1, 1, 1)
+	okBtn.TextSize = 18
+	okBtn.Text = "OK!"
+	okBtn.ZIndex = 21
+	okBtn.Parent = eggAnim
+	Instance.new("UICorner", okBtn).CornerRadius = UDim.new(0, 8)
+	
+	okBtn.MouseButton1Click:Connect(function()
+		TweenService:Create(eggAnim, TweenInfo.new(0.3), {BackgroundTransparency = 1}):Play()
+		for _, child in pairs(eggAnim:GetChildren()) do
+			if child:IsA("GuiObject") then
+				pcall(function()
+					TweenService:Create(child, TweenInfo.new(0.3), {BackgroundTransparency = 1, TextTransparency = 1, ImageTransparency = 1}):Play()
+					
+				end)
+			end
+		end
+		task.wait(0.3)
+		eggAnim:Destroy()
+	end)
 end)

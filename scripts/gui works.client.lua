@@ -174,7 +174,7 @@ shopBtn.MouseButton1Click:Connect(function()
 	if _G.StatoVolo == true then
 		mostraErrore("Non puoi teletrasportarti mentre voli!")
 	else
-		teleportPlayer(Vector3.new(1096.5, 4.57, 1679))
+		teleportPlayer(Vector3.new(1130, 4, 1678))
 	end
 end)
 

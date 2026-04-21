@@ -1,7 +1,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = {}
 Config.Costi = {
-	[1] = 1000,
+	[1] = 1,
 	[2] = 2000,
 	[3] = 5000,
 	[4] = 10000,
@@ -13,12 +13,12 @@ Config.CostoBase= 50000
 Config.Moltiplicatori = {
 	[1] = 1.5,
 	[2] = 2.0,
-	[3] = 3.0,
+	[3] = 3333.0,
 	[4] = 4.0,
 	[5] = 5.0,
 }
 
-Config.IncrementoMoltiplicatore = 0.2
+Config.IncrementoMoltiplicatore = 0.5
 
 Config.Requisiti = {
 	["UovoRaro"] = 1,
