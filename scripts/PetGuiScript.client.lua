@@ -30,7 +30,7 @@ petBtnIcon.Size = UDim2.new(0.85, 0, 0.85, 0)
 petBtnIcon.Position = UDim2.new(0.5, 0, 0.5, 0)
 petBtnIcon.AnchorPoint = Vector2.new(0.5, 0.5)
 petBtnIcon.BackgroundTransparency = 1
-petBtnIcon.Image = "rbxassetid://108083637881220"
+petBtnIcon.Image = "rbxassetid://102390095114221"
 petBtnIcon.ScaleType = Enum.ScaleType.Fit
 petBtnIcon.Parent = petButton
 

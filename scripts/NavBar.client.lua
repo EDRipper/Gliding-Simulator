@@ -8,7 +8,7 @@ task.wait(8)
 local guis = {
 	{name = "Coins", guiName = "CoinShopGui", frameName = "MainFrame", color = Color3.fromRGB(255, 215, 0), image = "rbxassetid://117969822420359"},
 	{name = "Diamanti", guiName = "DiamondShopGui", frameName = "MainFrame", color = Color3.fromRGB(0, 240, 255), image = "rbxassetid://134359558204341"},
-	{name = "Pet", guiName = "PetGui", frameName = "PetMain", color = Color3.fromRGB(50, 200, 50), image = "rbxassetid://108083637881220"},
+	{name = "Pet", guiName = "PetGui", frameName = "PetMain", color = Color3.fromRGB(50, 200, 50), image = "rbxassetid://102390095114221"},
 }
 
 local function createNavBar(parentGui)

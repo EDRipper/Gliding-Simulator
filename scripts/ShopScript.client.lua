@@ -67,11 +67,11 @@ listLayout.Padding = UDim.new(0, 10)
 listLayout.Parent = listFrame
 
 local shopItems = {
-	{name = "Aeroplano di carta", price = 0, gliderName = "GliderModel", image = "rbxassetid://15286592966"},
-	{name = "Sky-Runner", price = 150, gliderName = "DeltaplanoVeloce", image = "rbxassetid://10631671041"},
-	{name = "Ali di Falco", price = 450, gliderName = "DeltaplanoLeggero", image = "rbxassetid://15444158485"},
-	{name = "Deltaplano boost", price = 1200, gliderName = "DeltaplanoBoost", image = "rbxassetid://10600115715"},
-	{name = "Ali del Drago", price = 5000, gliderName = "DeltaplanoDrago", image = "rbxassetid://15444155122"},    
+	{name = "Aeroplano di carta", price = 0, gliderName = "GliderModel", image = "rbxassetid://138677612626578"},
+	{name = "Sky Runner", price = 1500, gliderName = "DeltaplanoVeloce", image = "rbxassetid://134200109620080"},
+	{name = "Ali di Falco", price = 4500, gliderName = "DeltaplanoLeggero", image = "rbxassetid://118713066884984"},
+	{name = "Deltaplano Boost", price = 12000, gliderName = "DeltaplanoBoost", image = "rbxassetid://78027695067274"},
+	{name = "Ali Dragoniche", price = 50000, gliderName = "DeltaplanoDrago", image = "rbxassetid://138599309790901"},    
 }
 
 local function isOwned(gliderName)

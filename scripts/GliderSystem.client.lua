@@ -23,7 +23,22 @@ local CONFIG_DELTAPLANI = {
 		Manovrabilita = 250,
 		EfficienzaSalita = 0.5,
 		PerditaStallo = 10.0
+	},
+	["DeltaplanoBoost"] = {
+		VelocitaMax = 350,
+		Accelerazione = 115,
+		Manovrabilita = 300,
+		EfficienzaSalita = 0.5,
+		PerditaStallo = 10.0
+	},
+	["DeltaplanoDrago"] = {
+		VelocitaMax = 500,
+		Accelerazione = 200,
+		Manovrabilita = 500,
+		EfficienzaSalita = 0.1,
+		PerditaStallo = 30
 	}
+
 }
 
 local Players = game:GetService("Players")

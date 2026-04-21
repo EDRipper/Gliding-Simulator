@@ -1,13 +1,13 @@
 local Config = {}
 
 Config.Pets = {
-	["Gattino"] = {
-		nome = "Gattino",
+	["Gatto"] = {
+		nome = "Gatto",
 		rarita = "Comune",
 		moltiplicatoreCoins = 1.2,
 		moltiplicatoreDiamanti = 1.1,
 		valoreDiVendita = 50,
-		image = "",
+		image = "rbxassetid://102436599244873",
 	},
 	["Cagnolino"] = {
 		nome = "Cagnolino",
@@ -58,11 +58,9 @@ Config.Uova = {
 		valuta = "Coins",
 		compra1Colore = Color3.fromRGB(50, 180, 50),
 		compra3Colore = Color3.fromRGB(50, 100, 255),
-		image = "",
+		image = "rbxassetid://129512255924789",
 		pets = {
-			{nome = "Gattino", probabilita = 50},
-			{nome = "Cagnolino", probabilita = 35},
-			{nome = "Drago", probabilita = 15},
+			{nome = "Gatto", probabilita = 100},
 		},
 	},
 	["UovoRaro"] = {
