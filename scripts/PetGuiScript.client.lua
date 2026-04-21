@@ -8,6 +8,7 @@ local petsValue = player:WaitForChild("Pets")
 local equippedPetsValue = player:WaitForChild("EquippedPets")
 local petSlots = player:WaitForChild("PetSlots")
 local equippedPetSlots = player:WaitForChild("EquippedPetSlots")
+local ConfigPets = require(game:GetService("ReplicatedStorage"):WaitForChild("ConfigPets"))
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "PetSystemGui"
@@ -213,17 +214,20 @@ end
 
 local function aggiornaPetList()
 	for _, child in pairs(petScroll:GetChildren()) do
-		if child:IsA("Frame") then
-		 	child:Destroy()
+		if child:IsA("TextButton") then
+			child:Destroy()
 		end
 	end
 	local pets = HttpService:JSONDecode(petsValue.Value)
 	local equipped = HttpService:JSONDecode(equippedPetsValue.Value)
 	for i, pet in ipairs(pets) do
-		local slot = Instance.new("Frame")
+		local petInfo = ConfigPets.GetPetInfo(pet.nome)
+		if not petInfo then continue end
+		local slot = Instance.new("TextButton")
 		slot.Size = UDim2.new(0, 55, 0, 55)
 		slot.BackgroundColor3 = Color3.fromRGB(50, 70, 50)
 		slot.LayoutOrder = i
+		slot.Text = ""
 		slot.Parent = petScroll
 		Instance.new("UICorner", slot).CornerRadius = UDim.new(0, 8)
 		local isEquipped = false
@@ -243,6 +247,117 @@ local function aggiornaPetList()
 		petIcon.Image = pet.image or ""
 		petIcon.ScaleType = Enum.ScaleType.Fit
 		petIcon.Parent = slot
+		slot.MouseButton1Click:Connect(function()
+			local oldDetail = petMain:FindFirstChild("PetDetail")
+			if oldDetail then oldDetail:Destroy() end
+			
+			local detail = Instance.new("Frame")
+			detail.Name = "PetDetail"
+			detail.Size = UDim2.new(0.4, 0, 0.7, 0)
+			detail.Position = UDim2.new(0.98, 0, 0.55, 0)
+			detail.AnchorPoint = Vector2.new(1, 0.5)
+			detail.BackgroundColor3 = Color3.fromRGB(35, 55, 35)
+			detail.Parent = petMain
+			Instance.new("UICorner", detail).CornerRadius = UDim.new(0, 10)
+			local dStroke = Instance.new("UIStroke", detail)
+			dStroke.Color = ConfigPets.GetRaritaColore(petInfo.rarita)
+			dStroke.Thickness = 2
+			
+			local dImg = Instance.new("ImageLabel")
+			dImg.Size = UDim2.new(0, 60, 0, 60)
+			dImg.Position = UDim2.new(0.5, 0, 0, 10)
+			dImg.AnchorPoint = Vector2.new(0.5, 0)
+			dImg.BackgroundTransparency = 1
+			dImg.Image = pet.image or ""
+			dImg.ScaleType = Enum.ScaleType.Fit
+			dImg.Parent = detail
+			
+			local dName = Instance.new("TextLabel")
+			dName.Size = UDim2.new(1, 0, 0, 20)
+			dName.Position = UDim2.new(0, 0, 0, 75)
+			dName.BackgroundTransparency = 1
+			dName.Font = Enum.Font.LuckiestGuy
+			dName.TextColor3 = Color3.new(1, 1, 1)
+			dName.TextSize = 14
+			dName.Text = petInfo.nome
+			dName.Parent = detail
+			
+			local dRar = Instance.new("TextLabel")
+			dRar.Size = UDim2.new(1, 0, 0, 18)
+			dRar.Position = UDim2.new(0, 0, 0, 95)
+			dRar.BackgroundTransparency = 1
+			dRar.Font = Enum.Font.GothamBold
+			dRar.TextColor3 = ConfigPets.GetRaritaColore(petInfo.rarita)
+			dRar.TextSize = 12
+			dRar.Text = petInfo.rarita
+			dRar.Parent = detail
+			
+			local dMulti = Instance.new("TextLabel")
+			dMulti.Size = UDim2.new(1, 0, 0, 15)
+			dMulti.Position = UDim2.new(0, 0, 0, 115)
+			dMulti.BackgroundTransparency = 1
+			dMulti.Font = Enum.Font.GothamBold
+			dMulti.TextColor3 = Color3.fromRGB(255, 215, 0)
+			dMulti.TextSize = 10
+			dMulti.Text = "Coins x" .. petInfo.moltiplicatoreCoins
+			dMulti.Parent = detail
+			
+			local dMult2 = Instance.new("TextLabel")
+			dMult2.Size = UDim2.new(1, 0, 0, 15)
+			dMult2.Position = UDim2.new(0, 0, 0, 130)
+			dMult2.BackgroundTransparency = 1
+			dMult2.Font = Enum.Font.GothamBold
+			dMult2.TextColor3 = Color3.fromRGB(0, 240, 255)
+			dMult2.TextSize = 10
+			dMult2.Text = "Diamanti x" .. petInfo.moltiplicatoreDiamanti
+			dMult2.Parent = detail
+			
+			local eqBtn = Instance.new("TextButton")
+			eqBtn.Size = UDim2.new(0.85, 0, 0, 28)
+			eqBtn.Position = UDim2.new(0.5, 0, 1, -65)
+			eqBtn.AnchorPoint = Vector2.new(0.5, 0)
+			eqBtn.Font = Enum.Font.LuckiestGuy
+			eqBtn.TextColor3 = Color3.new(1, 1, 1)
+			eqBtn.TextSize = 13
+			eqBtn.Parent = detail
+			Instance.new("UICorner", eqBtn).CornerRadius = UDim.new(0, 6)
+			if isEquipped then
+				eqBtn.Text = "RIMUOVI"
+				eqBtn.BackgroundColor3 = Color3.fromRGB(200, 150, 50)
+			else
+				eqBtn.Text = "EQUIPAGGIA"
+				eqBtn.BackgroundColor3 = Color3.fromRGB(50, 150, 50)
+			end
+			eqBtn.MouseButton1Click:Connect(function()
+				if isEquipped then
+					ReplicatedStorage:WaitForChild("UnequipPet"):FireServer(pet.id)
+				else
+					ReplicatedStorage:WaitForChild("EquipPet"):FireServer(pet.id)
+				end
+				local oldDetail = petMain:FindFirstChild("PetDetail")
+				if oldDetail then oldDetail:Destroy() end
+			end)
+			local sBtn = Instance.new("TextButton")
+			sBtn.Size = UDim2.new(0.85, 0, 0, 28)
+			sBtn.Position = UDim2.new(0.5, 0, 1, -32)
+			sBtn.AnchorPoint = Vector2.new(0.5, 0)
+			sBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+			sBtn.Font = Enum.Font.LuckiestGuy
+			sBtn.TextColor3 = Color3.new(1, 1, 1)
+			sBtn.TextSize = 13
+			sBtn.Text = "VENDI (" .. petInfo.valoreDiVendita .. " C)"
+			sBtn.Parent = detail
+			Instance.new("UICorner", sBtn).CornerRadius = UDim.new(0, 6)
+			sBtn.MouseButton1Click:Connect(function()
+				sellText.Text = "Vendere " .. petInfo.nome .. " pet " .. petInfo.valoreDiVendita .. " Coins?"
+				sellConfirm.Visible = true
+				sellYes.MouseButton1Click:Connect(function()
+					sellConfirm.Visible = false
+					ReplicatedStorage:WaitForChild("SellPet"):FireServer(pet.id)
+					detail:Destroy()
+				end)
+			end)
+		end)
 	end
 	aggiornaContatori()
 end

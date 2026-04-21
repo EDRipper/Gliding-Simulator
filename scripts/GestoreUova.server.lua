@@ -2,7 +2,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 local ConfigPets = require(ReplicatedStorage:WaitForChild("ConfigPets"))
 local MarketplaceService = game:GetService("MarketplaceService")
-local GAMEPASS_ID = 0
+local GAMEPASS_ID = 1805354546
 
 for eggName, eggInfo in pairs(ConfigPets.Uova) do
 	local eggPart = workspace:FindFirstChild(eggName)
@@ -45,6 +45,7 @@ for eggName, eggInfo in pairs(ConfigPets.Uova) do
 		prompt1.MaxActivationDistance = 10
 		prompt1.HoldDuration = 0
 		prompt1.KeyboardKeyCode = Enum.KeyCode.E
+		prompt1.UIOffset = Vector2.new(-150, 0)
 		
 		local prompt2 = eggPart:FindFirstChild("ProximityPrompt2")
 		if not prompt2 then
@@ -57,6 +58,7 @@ for eggName, eggInfo in pairs(ConfigPets.Uova) do
 		prompt2.MaxActivationDistance = 10
 		prompt2.HoldDuration = 0
 		prompt2.KeyboardKeyCode = Enum.KeyCode.R
+		prompt2.UIOffset = Vector2.new(150, 0)
 		prompt1.Triggered:Connect(function(player)
 			apriUovo(player)
 		end)

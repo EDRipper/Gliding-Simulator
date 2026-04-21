@@ -13,7 +13,7 @@ Config.CostoBase= 50000
 Config.Moltiplicatori = {
 	[1] = 1.5,
 	[2] = 2.0,
-	[3] = 3333.0,
+	[3] = 3.0,
 	[4] = 4.0,
 	[5] = 5.0,
 }
