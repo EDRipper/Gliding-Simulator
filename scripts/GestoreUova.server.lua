@@ -59,8 +59,14 @@ for eggName, eggInfo in pairs(ConfigPets.Uova) do
 		prompt2.HoldDuration = 0
 		prompt2.KeyboardKeyCode = Enum.KeyCode.R
 		prompt2.UIOffset = Vector2.new(150, 0)
+		local cooldowns = {}
 		prompt1.Triggered:Connect(function(player)
+			if cooldowns[player.UserId] then return end
+			cooldowns[player.UserId] = true
 			apriUovo(player)
+			task.delay(2, function()
+				cooldowns[player.UserId] = nil
+			end)
 		end)
 		
 		prompt2.Triggered:Connect(function(player)
