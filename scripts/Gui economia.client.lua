@@ -163,12 +163,12 @@ layout2.Padding = UDim.new(0, 10)
 layout2.Parent = row2
 
 local coinPackages = {
-	{amount = 500, price = 20, image = "rbxassetid://117969822420359"},
-	{amount = 5000, price = 100, image = "rbxassetid://117969822420359"},
-	{amount = 25000, price = 500, image = "rbxassetid://117969822420359"},
-	{amount = 50000, price = 1000, image = "rbxassetid://117969822420359"},
-	{amount = 75000, price = 1250, image = "rbxassetid://117969822420359"},
-	{amount = 1000000, price = 15000, image = "rbxassetid://117969822420359"},
+	{amount = 500, price = 20, image = "rbxassetid://117969822420359", productId = 3580457391},
+	{amount = 5000, price = 100, image = "rbxassetid://117969822420359", productId = 3580457824},
+	{amount = 25000, price = 500, image = "rbxassetid://117969822420359", productId = 3580458311},
+	{amount = 50000, price = 1000, image = "rbxassetid://117969822420359", productId = 3580458674},
+	{amount = 75000, price = 1250, image = "rbxassetid://117969822420359", productId = 3580459094},
+	{amount = 1000000, price = 1500, image = "rbxassetid://117969822420359", productId = 3580459323},
 }
 
 local function createPackageButton(packageData, parentFrame)
@@ -224,6 +224,12 @@ local function createPackageButton(packageData, parentFrame)
 
 	priceLabel.Text = formatNumberShop(packageData.amount) .. " = " .. packageData.price .. "R$"
 	priceLabel.Parent = button
+	
+	button.MouseButton1Click:Connect(function()
+		if packageData.productId and packageData.productId > 0 then
+			game:GetService("MarketplaceService"):PromptProductPurchase(player, packageData.productId)
+		end	
+	end)
 end
 
 for i = 1, 3 do

@@ -3,6 +3,7 @@ local HttpService = game:GetService("HttpService")
 local ConfigPets = require(ReplicatedStorage:WaitForChild("ConfigPets"))
 local MarketplaceService = game:GetService("MarketplaceService")
 local GAMEPASS_ID = 1805354546
+local cooldowns = {}
 
 for eggName, eggInfo in pairs(ConfigPets.Uova) do
 	local eggPart = workspace:FindFirstChild(eggName)
@@ -16,7 +17,17 @@ for eggName, eggInfo in pairs(ConfigPets.Uova) do
 			local petSlots = player:FindFirstChild("PetSlots")
 			if not petsValue or not petSlots then return end
 			local pets = HttpService:JSONDecode(petsValue.Value)
-			if #pets >= petSlots.Value then return end
+			if #pets >= petSlots.Value then 
+				local petFullEvent = ReplicatedStorage:FindFirstChild("PetFull")
+				if not petFullEvent then
+					petFullEvent = Instance.new("RemoteEvent")
+					petFullEvent.Name = "PetFull"
+					petFullEvent.Parent = ReplicatedStorage
+				end
+				petFullEvent:FireClient(player)
+				cooldowns[player.UserId] = nil
+				return
+			end
 			local valuta = leaderstats:FindFirstChild(eggInfo.valuta)
 			if not valuta or valuta.Value < eggInfo.prezzo then return end
 			valuta.Value = valuta.Value - eggInfo.prezzo
@@ -59,27 +70,40 @@ for eggName, eggInfo in pairs(ConfigPets.Uova) do
 		prompt2.HoldDuration = 0
 		prompt2.KeyboardKeyCode = Enum.KeyCode.R
 		prompt2.UIOffset = Vector2.new(150, 0)
-		local cooldowns = {}
+		local eggReadyEvent = ReplicatedStorage:FindFirstChild("EggReady")
+		if not eggReadyEvent then
+			eggReadyEvent = Instance.new("RemoteEvent")
+			eggReadyEvent.Name = "EggReady"
+			eggReadyEvent.Parent = ReplicatedStorage
+		end
+		eggReadyEvent.OnServerEvent:Connect(function(player)
+			cooldowns[player.UserId] = nil
+		end)
+		
 		prompt1.Triggered:Connect(function(player)
 			if cooldowns[player.UserId] then return end
 			cooldowns[player.UserId] = true
 			apriUovo(player)
-			task.delay(2, function()
-				cooldowns[player.UserId] = nil
-			end)
 		end)
 		
 		prompt2.Triggered:Connect(function(player)
-			if GAMEPASS_ID == 0 then return end
+			if cooldowns[player.UserId] then return end
+			cooldowns[player.UserId] = true
+			if GAMEPASS_ID == 0 then
+				cooldowns[player.UserId] = nil
+				return
+			end
 			local success, ownsPass = pcall(function()
 				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, GAMEPASS_ID)
 			end)
 			if success and ownsPass then 
 				for i = 1, 3 do
 					apriUovo(player)
+					task.wait(0.1)
 				end
 			else
 				MarketplaceService:PromptGamePassPurchase(player, GAMEPASS_ID)
+				cooldowns[player.UserId] = nil
 			end
 		end)
 	end

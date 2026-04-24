@@ -110,19 +110,25 @@ end
 
 
 local TweenService = game:GetService("TweenService")
+local eggQueue = {}
+local eggAnimationInCorso = false
 
-petResultEvent.OnClientEvent:Connect(function(petName, eggName)
+local processaCodaUova
+local function mostraAnimazioneUovo(petName, eggName)
 	local petInfo = ConfigPets.GetPetInfo(petName)
 	if not petInfo then return end
 	local raritaColore = ConfigPets.GetRaritaColore(petInfo.rarita)
 	local eggInfo = ConfigPets.GetEggInfo(eggName)
 	
 	local eggAnim = Instance.new("Frame")
-	eggAnim.Size = UDim2.new(1, 0, 1, 0)
+	eggAnim.Size = UDim2.new(0.6, 0, 0.7, 0)
+	eggAnim.Position = UDim2.new(0.5, 0, 0.5, 0)
+	eggAnim.AnchorPoint = Vector2.new(0.5, 0.5)
 	eggAnim.BackgroundColor3 = Color3.new(1, 1, 1)
 	eggAnim.BackgroundTransparency = 0
 	eggAnim.ZIndex = 20
 	eggAnim.Parent = eggScreenGui
+	Instance.new("UICorner", eggAnim).CornerRadius = UDim.new(0, 14)
 	
 	local eggImg = Instance.new("ImageLabel")
 	eggImg.Size = UDim2.new(0, 150, 0, 150)
@@ -208,6 +214,9 @@ petResultEvent.OnClientEvent:Connect(function(petName, eggName)
 	Instance.new("UICorner", okBtn).CornerRadius = UDim.new(0, 8)
 	
 	okBtn.MouseButton1Click:Connect(function()
+		if not okBtn.Visible then return end
+		okBtn.Visible = false
+		ReplicatedStorage:WaitForChild("EggReady"):FireServer()
 		TweenService:Create(eggAnim, TweenInfo.new(0.3), {BackgroundTransparency = 1}):Play()
 		for _, child in pairs(eggAnim:GetChildren()) do
 			if child:IsA("GuiObject") then
@@ -218,6 +227,43 @@ petResultEvent.OnClientEvent:Connect(function(petName, eggName)
 			end
 		end
 		task.wait(0.3)
-		eggAnim:Destroy()
+		if eggAnim and eggAnim.Parent then
+			eggAnim:Destroy()
+		end
+		eggAnimationInCorso = false
+		processaCodaUova()
 	end)
+end
+
+processaCodaUova = function()
+	if eggAnimationInCorso then return end
+	if #eggQueue == 0 then return end
+	eggAnimationInCorso = true
+	local data = table.remove(eggQueue, 1)
+	task.spawn(function()
+		mostraAnimazioneUovo(data.petName, data.eggName)
+	end)
+end
+
+petResultEvent.OnClientEvent:Connect(function(petName, eggName)
+	table.insert(eggQueue, {petName = petName, eggName = eggName})
+	processaCodaUova()
+end)
+
+local petFullEvent = ReplicatedStorage:WaitForChild("PetFull")
+petFullEvent.OnClientEvent:Connect(function()
+	local fullMsg = Instance.new("TextLabel")
+	fullMsg.Size = UDim2.new(0.5, 0, 0, 50)
+	fullMsg.Position = UDim2.new(0.5, 0, 0.2, 0)
+	fullMsg.AnchorPoint = Vector2.new(0.5, 0)
+	fullMsg.BackgroundTransparency = 1
+	fullMsg.Font = Enum.Font.LuckiestGuy
+	fullMsg.TextColor3 = Color3.fromRGB(255, 0, 0)
+	fullMsg.TextSize = 24
+	fullMsg.TextStrokeTransparency = 0
+	fullMsg.Text = "Non puoi acquistare con l'inventario pieno!"
+	fullMsg.ZIndex = 30
+	fullMsg.Parent = eggScreenGui
+	task.wait(3)
+	fullMsg:Destroy()
 end)

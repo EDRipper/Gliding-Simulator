@@ -10,6 +10,10 @@ local petSlots = player:WaitForChild("PetSlots")
 local equippedPetSlots = player:WaitForChild("EquippedPetSlots")
 local ConfigPets = require(game:GetService("ReplicatedStorage"):WaitForChild("ConfigPets"))
 
+if playerGui:FindFirstChild("PetSystemGui") then
+	playerGui:FindFirstChild("PetSystemGui"):Destroy()
+	
+end
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "PetSystemGui"
 screenGui.ResetOnSpawn = false
@@ -34,7 +38,9 @@ petBtnIcon.BackgroundTransparency = 1
 petBtnIcon.Image = "rbxassetid://102390095114221"
 petBtnIcon.ScaleType = Enum.ScaleType.Fit
 petBtnIcon.Parent = petButton
-
+if playerGui:FindFirstChild("PetGui") then
+	playerGui:FindFirstChild("PetGui"):Destroy()
+end
 local petGui = Instance.new("ScreenGui")
 petGui.Name = "PetGui"
 petGui.ResetOnSpawn = false
@@ -103,6 +109,9 @@ buyPetSlots.TextSize = 11
 buyPetSlots.Text = "+40 Spazi (R$)"
 buyPetSlots.Parent = infoBar
 Instance.new("UICorner", buyPetSlots).CornerRadius = UDim.new(0, 6)
+buyPetSlots.MouseButton1Click:Connect(function()
+	game:GetService("MarketplaceService"):PromptProductPurchase(player, 3580482248)
+end)
 
 local equippedCountLabel = Instance.new("TextLabel")
 equippedCountLabel.Size = UDim2.new(0.2, 0, 1, 0)
@@ -126,6 +135,9 @@ buyEquipSlots.TextSize = 11
 buyEquipSlots.Text = "+1 Equip (R$)"
 buyEquipSlots.Parent = infoBar
 Instance.new("UICorner", buyEquipSlots).CornerRadius = UDim.new(0, 6)
+buyEquipSlots.MouseButton1Click:Connect(function()
+	game:GetService("MarketplaceService"):PromptProductPurchase(player, 3580482376)
+end)
 
 local petScroll = Instance.new("ScrollingFrame")
 petScroll.Size = UDim2.new(0.95, 0, 0.75, 0)
