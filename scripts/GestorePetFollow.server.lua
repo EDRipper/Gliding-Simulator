@@ -83,10 +83,17 @@ local function aggiornaPets(player)
 					local startPos = root.Position + offsets[i]
 					petModel:PivotTo(CFrame.new(startPos))
 					
+					local PhysicsService = game:GetService("PhysicsService")
+					pcall(function()
+						PhysicsService:RegisterCollisionGroup("Pets")
+						PhysicsService:CollisionGroupSetCollidable("Pets", "Default", false)
+						PhysicsService:CollisionGroupSetCollidable("Pets", "Players", false)
+					end)
 					for _, obj in ipairs(petModel:GetDescendants()) do
 						if obj:IsA("BasePart") then
 							obj.CanCollide = false
 							obj.Anchored = true
+							obj.CollisionGroup = "Pets"
 						end
 					end
 					

@@ -107,7 +107,13 @@ local function spawnPopup()
 
 end
 
-
+local function isPet(obj)
+	while obj do
+		if obj.Name:find("FollowPet_") then return true end
+		obj = obj.Parent
+	end
+	return false
+end
 local function setupMorte()
 
 	for _, part in pairs(character:GetChildren()) do
@@ -116,7 +122,7 @@ local function setupMorte()
 
 			part.Touched:Connect(function(hit)
 
-				if tempoInAria > 0.2 and not hit:IsDescendantOf(character) and hit.Name ~= "ActiveDiamond" and not (hit.Parent and hit.Parent.Name:find("FollowPet_")) then
+				if tempoInAria > 0.2 and not hit:IsDescendantOf(character) and hit.Name ~= "ActiveDiamond" and not isPet(hit) then
 
 					local pos = root.Position
 

@@ -9,6 +9,8 @@ local equippedPetsValue = player:WaitForChild("EquippedPets")
 local petSlots = player:WaitForChild("PetSlots")
 local equippedPetSlots = player:WaitForChild("EquippedPetSlots")
 local ConfigPets = require(game:GetService("ReplicatedStorage"):WaitForChild("ConfigPets"))
+local selectedPets = {}
+local multiSelectMode = false
 
 if playerGui:FindFirstChild("PetSystemGui") then
 	playerGui:FindFirstChild("PetSystemGui"):Destroy()
@@ -49,6 +51,7 @@ petGui.Parent = playerGui
 
 local petMain = Instance.new("Frame")
 petMain.Name = "PetMain"
+petMain.ClipsDescendants = false
 petMain.Size = UDim2.new(0.6, 0, 0.7, 0)
 petMain.Position = UDim2.new(0.5, 0, 0.5, 0)
 petMain.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -138,6 +141,48 @@ Instance.new("UICorner", buyEquipSlots).CornerRadius = UDim.new(0, 6)
 buyEquipSlots.MouseButton1Click:Connect(function()
 	game:GetService("MarketplaceService"):PromptProductPurchase(player, 3580482376)
 end)
+
+local multiSelectBtn = Instance.new("TextButton")
+multiSelectBtn.Size = UDim2.new(0, 90, 0, 25)
+multiSelectBtn.Position = UDim2.new(0.5, 0, 0.88, 0)
+multiSelectBtn.AnchorPoint = Vector2.new(0.5, 0)
+multiSelectBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 150)
+multiSelectBtn.Font = Enum.Font.GothamBold
+multiSelectBtn.TextColor3 = Color3.new(1, 1, 1)
+multiSelectBtn.TextSize = 10
+multiSelectBtn.Text = "SELEZIONA"
+multiSelectBtn.Parent = petGui
+Instance.new("UICorner", multiSelectBtn).CornerRadius = UDim.new(0, 6)
+multiSelectBtn.Active = true
+multiSelectBtn.Selectable = true
+multiSelectBtn.ZIndex = 50
+print("MultiSelectBtn creato")
+
+local sellSelectedBtn = Instance.new("TextButton")
+sellSelectedBtn.Size = UDim2.new(0, 130, 0, 25)
+sellSelectedBtn.Position = UDim2.new(0.35, 0, 0.88, 0)
+sellSelectedBtn.AnchorPoint = Vector2.new(0.5, 0)
+sellSelectedBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+sellSelectedBtn.Font = Enum.Font.GothamBold
+sellSelectedBtn.TextColor3 = Color3.new(1, 1, 1)
+sellSelectedBtn.TextSize = 10
+sellSelectedBtn.Text = "VENDI SELEZIONATI (0)"
+sellSelectedBtn.Visible = false
+sellSelectedBtn.Parent = petGui
+Instance.new("UICorner", sellSelectedBtn).CornerRadius = UDim.new(0, 6)
+
+local cancelSelectBtn = Instance.new("TextButton")
+cancelSelectBtn.Size = UDim2.new(0, 80, 0, 25)
+cancelSelectBtn.Position = UDim2.new(0.65, 0, 0.88, 0)
+cancelSelectBtn.AnchorPoint = Vector2.new(0.5, 0)
+cancelSelectBtn.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+cancelSelectBtn.Font = Enum.Font.GothamBold
+cancelSelectBtn.TextColor3 = Color3.new(1, 1, 1)
+cancelSelectBtn.TextSize = 10
+cancelSelectBtn.Text = "ANNULLA"
+cancelSelectBtn.Visible = false
+cancelSelectBtn.Parent = petGui
+Instance.new("UICorner", cancelSelectBtn).CornerRadius = UDim.new(0, 6)
 
 local petScroll = Instance.new("ScrollingFrame")
 petScroll.Size = UDim2.new(0.95, 0, 0.75, 0)
@@ -237,22 +282,50 @@ local function aggiornaPetList()
 		if not petInfo then continue end
 		local slot = Instance.new("TextButton")
 		slot.Size = UDim2.new(0, 55, 0, 55)
-		slot.BackgroundColor3 = Color3.fromRGB(50, 70, 50)
+		slot.ZIndex = 2
 		slot.LayoutOrder = i
 		slot.Text = ""
 		slot.Parent = petScroll
 		Instance.new("UICorner", slot).CornerRadius = UDim.new(0, 8)
 		local isEquipped = false
-		for _ , eq in pairs(equipped) do
+		for _, eq in pairs(equipped) do
 			if eq == pet.id then isEquipped = true end
 		end
+		slot.BackgroundColor3 = isEquipped and Color3.fromRGB(80, 120, 80) or Color3.fromRGB(50, 70, 50)
 		if isEquipped then
 			local eqStroke = Instance.new("UIStroke", slot)
 			eqStroke.Color = Color3.fromRGB(255, 255, 0)
-			eqStroke.Thickness = 2
+			eqStroke.Thickness = 3
 		end
+		
+		local eqLabel = Instance.new("TextLabel")
+		eqLabel.ZIndex = 3
+		eqLabel.Size = UDim2.new(1, 0, 0, 12)
+		eqLabel.Position = UDim2.new(0, 0, 1, -12)
+		eqLabel.BackgroundColor3 = isEquipped and Color3.fromRGB(255, 200, 0) or Color3.fromRGB(60, 60, 60)
+		eqLabel.BackgroundTransparency = isEquipped and 0 or 0.5
+		eqLabel.Font = Enum.Font.GothamBold
+		eqLabel.TextColor3 = Color3.new(1, 1, 1)
+		eqLabel.TextSize = 8
+		eqLabel.Text = isEquipped and "EQUIP" or ""
+		eqLabel.Parent = slot
+		Instance.new("UICorner", eqLabel).CornerRadius = UDim.new(0, 4)
+		
+		
+		local isSelected = false
+		for _, selId in ipairs(selectedPets) do
+			if selId == pet.id then isSelected = true break end
+		end
+		if isSelected then
+			local selStroke = Instance.new("UIStroke", slot)
+			selStroke.Color = Color3.fromRGB(255, 50, 50)
+			selStroke.Thickness = 3
+			slot.BackgroundColor3 = Color3.fromRGB(100, 50, 50)
+		end
+		
 		local petIcon = Instance.new("ImageLabel")
 		petIcon.Size = UDim2.new(0.8, 0, 0.8, 0)
+		petIcon.ZIndex = 3
 		petIcon.Position = UDim2.new(0.5, 0, 0.5, 0)
 		petIcon.AnchorPoint = Vector2.new(0.5, 0.5)
 		petIcon.BackgroundTransparency = 1
@@ -260,17 +333,51 @@ local function aggiornaPetList()
 		petIcon.ScaleType = Enum.ScaleType.Fit
 		petIcon.Parent = slot
 		slot.MouseButton1Click:Connect(function()
-			local oldDetail = petMain:FindFirstChild("PetDetail")
+			if multiSelectMode then
+				local found = false
+				for idx, id in ipairs(selectedPets) do
+					if id == pet.id then
+						table.remove(selectedPets, idx)
+						found = true
+						break
+					end
+				end
+				if not found then
+					table.insert(selectedPets, pet.id)
+				end
+				sellSelectedBtn.Text = "VENDI SELEZIONATI (" .. #selectedPets .. ")"
+				aggiornaPetList()
+				return
+			end
+			local oldDetail = petGui:FindFirstChild("PetDetail")
 			if oldDetail then oldDetail:Destroy() end
 			
 			local detail = Instance.new("Frame")
 			detail.Name = "PetDetail"
-			detail.Size = UDim2.new(0.4, 0, 0.7, 0)
-			detail.Position = UDim2.new(0.98, 0, 0.55, 0)
-			detail.AnchorPoint = Vector2.new(1, 0.5)
+			detail.Size = UDim2.new(0, 200, 0, 250)
+			detail.Position = UDim2.new(0.85, 0, 0.5, 0)
+			detail.AnchorPoint = Vector2.new(0.5, 0.5)
 			detail.BackgroundColor3 = Color3.fromRGB(35, 55, 35)
-			detail.Parent = petMain
+			detail.ZIndex = 10
+			detail.Active = true
+			detail.Parent = petGui
 			Instance.new("UICorner", detail).CornerRadius = UDim.new(0, 10)
+			
+			local detailClose = Instance.new("TextButton")
+			detailClose.Text = "X"
+			detailClose.Size = UDim2.new(0, 25, 0, 25)
+			detailClose.Position = UDim2.new(0.95, 0, 0, 5)
+			detailClose.AnchorPoint = Vector2.new(1, 0)
+			detailClose.BackgroundColor3 = Color3.fromRGB(220, 40, 40)
+			detailClose.Font = Enum.Font.LuckiestGuy
+			detailClose.TextSize = 14
+			detailClose.TextColor3 = Color3.new(1, 1, 1)
+			detailClose.Parent = detail
+			Instance.new("UICorner", detailClose).CornerRadius = UDim.new(0, 6)
+			detailClose.MouseButton1Click:Connect(function()
+				detail:Destroy()
+			end)
+			
 			local dStroke = Instance.new("UIStroke", detail)
 			dStroke.Color = ConfigPets.GetRaritaColore(petInfo.rarita)
 			dStroke.Thickness = 2
@@ -346,7 +453,7 @@ local function aggiornaPetList()
 				else
 					ReplicatedStorage:WaitForChild("EquipPet"):FireServer(pet.id)
 				end
-				local oldDetail = petMain:FindFirstChild("PetDetail")
+				local oldDetail = petGui:FindFirstChild("PetDetail")
 				if oldDetail then oldDetail:Destroy() end
 			end)
 			local sBtn = Instance.new("TextButton")
@@ -360,6 +467,12 @@ local function aggiornaPetList()
 			sBtn.Text = "VENDI (" .. petInfo.valoreDiVendita .. " C)"
 			sBtn.Parent = detail
 			Instance.new("UICorner", sBtn).CornerRadius = UDim.new(0, 6)
+			
+			for _, child in pairs(detail:GetDescendants()) do
+				if child:IsA("GuiObject") then
+					child.ZIndex = 11
+				end
+			end
 			sBtn.MouseButton1Click:Connect(function()
 				sellText.Text = "Vendere " .. petInfo.nome .. " pet " .. petInfo.valoreDiVendita .. " Coins?"
 				sellConfirm.Visible = true
@@ -389,6 +502,53 @@ end)
 
 sellNo.MouseButton1Click:Connect(function()
 	sellConfirm.Visible = false
+end)
+multiSelectBtn.MouseButton1Click:Connect(function()
+	print("SELEZIONA PREMUTO")
+	multiSelectMode = true
+	selectedPets = {}
+	multiSelectBtn.Visible = false
+	sellSelectedBtn.Visible = true
+	cancelSelectBtn.Visible = true
+	aggiornaPetList()
+end)
+
+cancelSelectBtn.MouseButton1Click:Connect(function()
+	multiSelectMode = false
+	selectedPets = {}
+	multiSelectBtn.Visible = true
+	sellSelectedBtn.Visible = false
+	cancelSelectBtn.Visible = false
+	aggiornaPetList()
+end)
+
+sellSelectedBtn.MouseButton1Click:Connect(function()
+	if #selectedPets == 0 then return end
+	local totalValue = 0
+	local pets = HttpService:JSONDecode(petsValue.Value)
+	for _, petId in ipairs(selectedPets) do
+		for _, pet in ipairs(pets) do
+			if pet.id == petId then
+				local info = ConfigPets.GetPetInfo(pet.nome)
+				if info then totalValue = totalValue + info.valoreDiVendita end
+				break
+			end
+		end
+	end
+	sellText.Text = "Vendere " .. #selectedPets .. " pet per " .. totalValue .. " Coins?"
+	sellConfirm.Visible = true
+	sellYes.MouseButton1Click:Connect(function()
+		sellConfirm.Visible = false
+		for _, petId in ipairs(selectedPets) do
+			ReplicatedStorage:WaitForChild("SellPet"):FireServer(petId)
+			task.wait(0.05)
+		end
+		selectedPets = {}
+		multiSelectMode = false
+		multiSelectBtn.Visible = true
+		sellSelectedBtn.Visible = false
+		cancelSelectBtn.Visible = false
+	end)
 end)
 
 petsValue.Changed:Connect(function()
