@@ -46,7 +46,29 @@ local effettiAttivi = true
 
 local function spawnPopup()
 	local moltiplicatore = ConfigRebirth.GetMoltiplicatore(rebirths.Value)
-	local guadagno = math.floor(1 * moltiplicatore * 100) / 100
+	local ConfigPets = require(game:GetService("ReplicatedStorage"):WaitForChild("ConfigPets"))
+	local HttpService = game:GetService("HttpService")
+	local equippedPetsValue = player:FindFirstChild("EquippedPets")
+	local petMultCoins = 1
+	if equippedPetsValue then
+		local petsValue = player:FindFirstChild("Pets")
+		if petsValue then
+			local success1, equipped = pcall(function() return HttpService:JSONDecode(equippedPetsValue.Value) end)
+			local success2, pets = pcall(function() return HttpService:JSONDecode(petsValue.Value) end)
+			if success1 and success2 then
+				local petNames = {}
+				for _, eqId in pairs(equipped) do
+					for _, pet in pairs(pets) do
+						if pet.id == eqId then
+							table.insert(petNames, pet.nome)
+						end
+					end
+				end
+				petMultCoins = ConfigPets.CalcolaMoltiplicatorePets(petNames)
+			end
+		end
+	end
+	local guadagno = math.floor(1 * moltiplicatore * petMultCoins * 100) / 100
 
 	if not effettiAttivi then return end
 
@@ -60,7 +82,7 @@ local function spawnPopup()
 
 	p.Position = UDim2.new(rx, 0, ry, 0)
 
-	p.Text = "+" .. guadagno .. ""
+	p.Text = "+" .. guadagno
 
 	p.TextColor3 = Color3.fromRGB(255, 215, 0)
 
@@ -94,7 +116,7 @@ local function setupMorte()
 
 			part.Touched:Connect(function(hit)
 
-				if tempoInAria > 0.2 and not hit:IsDescendantOf(character) and hit.Name ~= "ActiveDiamond" then
+				if tempoInAria > 0.2 and not hit:IsDescendantOf(character) and hit.Name ~= "ActiveDiamond" and not (hit.Parent and hit.Parent.Name:find("FollowPet_")) then
 
 					local pos = root.Position
 
