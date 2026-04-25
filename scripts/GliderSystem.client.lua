@@ -2,6 +2,10 @@ local START_X = -253.331
 local Z_MIN = -116
 local Z_MAX = 41
 
+local TURBINA_RAGGIO = 50
+local TURBINA_ALTEZZA = 500
+local TURBINA_FORZA = 3000
+
 local CONFIG_DELTAPLANI = {
 	["GliderModel"] = {
 		VelocitaMax = 100,
@@ -246,8 +250,8 @@ local function init()
 					local turbPos = obj:IsA("Model") and obj:GetPivot().Position or obj.Position
 					local dist = (Vector3.new(root.Position.X, turbPos.Y, root.Position.Z) - turbPos).Magnitude
 					local altSopra = root.Position.Y - turbPos.Y
-					if dist < 60 and altSopra > 0 and altSopra < 10000 then
-						turbinaBoost = 200 * (1 - altSopra / 50)
+					if dist < TURBINA_RAGGIO and altSopra > 0 and altSopra < TURBINA_ALTEZZA then
+						turbinaBoost = TURBINA_FORZA * (1 - altSopra / TURBINA_ALTEZZA)
 					end
 				end
 			end
