@@ -240,7 +240,18 @@ local function init()
 			else
 				spintaSalita = direzioneTarget.Y * (velocitaAttuale * 0.45)
 			end
-			velocity.VectorVelocity = (root.CFrame.LookVector * velocitaAttuale) + Vector3.new(0, -40 + spintaSalita, 0)
+			local turbinaBoost = 0
+			for _, obj in pairs(workspace:GetChildren()) do
+				if obj.Name == "Turbina" then
+					local turbPos = obj:IsA("Model") and obj:GetPivot().Position or obj.Position
+					local dist = (Vector3.new(root.Position.X, turbPos.Y, root.Position.Z) - turbPos).Magnitude
+					local altSopra = root.Position.Y - turbPos.Y
+					if dist < 60 and altSopra > 0 and altSopra < 10000 then
+						turbinaBoost = 200 * (1 - altSopra / 50)
+					end
+				end
+			end
+			velocity.VectorVelocity = (root.CFrame.LookVector * velocitaAttuale) + Vector3.new(0, -40 + spintaSalita + turbinaBoost, 0)
 
 			windSound.Volume = math.clamp(velocitaAttuale / 220, 0, 0.8)
 			for _, trail in pairs(scie) do

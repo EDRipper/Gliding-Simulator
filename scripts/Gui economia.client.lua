@@ -168,7 +168,7 @@ local coinPackages = {
 	{amount = 25000, price = 500, image = "rbxassetid://117969822420359", productId = 3580458311},
 	{amount = 50000, price = 1000, image = "rbxassetid://117969822420359", productId = 3580458674},
 	{amount = 75000, price = 1250, image = "rbxassetid://117969822420359", productId = 3580459094},
-	{amount = 1000000, price = 1500, image = "rbxassetid://117969822420359", productId = 3580459323},
+	{amount = 100000, price = 1500, image = "rbxassetid://117969822420359", productId = 3580459323},
 }
 
 local function createPackageButton(packageData, parentFrame)
