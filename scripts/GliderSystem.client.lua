@@ -36,11 +36,11 @@ local CONFIG_DELTAPLANI = {
 		PerditaStallo = 10.0
 	},
 	["DeltaplanoDrago"] = {
-		VelocitaMax = 500,
-		Accelerazione = 200,
-		Manovrabilita = 500,
-		EfficienzaSalita = 0.1,
-		PerditaStallo = 30
+		VelocitaMax = 400,
+		Accelerazione = 150,
+		Manovrabilita = 400,
+		EfficienzaSalita = 0.5,
+		PerditaStallo = 22.0
 	}
 
 }

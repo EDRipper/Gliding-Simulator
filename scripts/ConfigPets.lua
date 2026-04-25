@@ -7,15 +7,15 @@ Config.Pets = {
 		moltiplicatoreCoins = 1.2,
 		moltiplicatoreDiamanti = 1.1,
 		valoreDiVendita = 50,
-		image = "rbxassetid://102436599244873",
+		image = "rbxassetid://75989506603668",
 	},
-	["Cagnolino"] = {
+	["Cane"] = {
 		nome = "Cagnolino",
 		rarita = "Non Comune",
 		moltiplicatoreCoins = 1.5,
-		moltiplicatoreDiamanti = 1.3,
+		moltiplicatoreDiamanti = 1.4,
 		valoreDiVendita = 150,
-		image = "",
+		image = "rbxassetid://105630655514254",
 	},
 	["Drago"] = {
 		nome = "Drago",
@@ -23,7 +23,7 @@ Config.Pets = {
 		moltiplicatoreCoins = 2.0,
 		moltiplicatoreDiamanti = 1.8,
 		valoreDiVendita = 500,
-		image = "",
+		image = "rbxassetid://123842881406611",
 	},
 	["Fenice"] = {
 		nome = "Fenice",
@@ -31,7 +31,7 @@ Config.Pets = {
 		moltiplicatoreCoins = 3.0,
 		moltiplicatoreDiamanti = 2.5,
 		valoreDiVendita = 2000,
-		image = "",
+		image = "rbxassetid://134045788628023",
 	},
 	["Unicorno"] = {
 		nome = "Unicorno",
@@ -39,14 +39,14 @@ Config.Pets = {
 		moltiplicatoreCoins = 5.0,
 		moltiplicatoreDiamanti = 4.0,
 		valoreDiVendita = 10000,
-		image = "",
+		image = "rbxassetid://137381277913895",
 	},
 }
 
 Config.Rarita = {
 	["Comune"] = {colore = Color3.fromRGB(200, 200, 200)},
 	["Non Comune"] = {colore = Color3.fromRGB(100, 255, 100)},
-	["Raro"] = {colore = Color3.fromRGB(100, 100, 255)},
+	["Raro"] = {colore = Color3.fromRGB(50, 100, 255)},
 	["Epico"] = {colore = Color3.fromRGB(200, 50, 255)},
 	["Leggendario"] = {colore = Color3.fromRGB(255, 215, 0)},
 }
@@ -60,7 +60,8 @@ Config.Uova = {
 		compra3Colore = Color3.fromRGB(50, 100, 255),
 		image = "rbxassetid://129512255924789",
 		pets = {
-			{nome = "Gatto", probabilita = 100},
+			{nome = "Gatto", probabilita = 50},
+			{nome = "Cane", probabilita = 50},
 		},
 	},
 	["UovoRaro"] = {
@@ -68,26 +69,27 @@ Config.Uova = {
 		prezzo = 500,
 		valuta = "Coins",
 		rebirthRichiesto = 1,
-		image = "",
+		image = "rbxassetid://81659959386001",
 		compra1Colore = Color3.fromRGB(50, 180, 50),
 		compra3Colore = Color3.fromRGB(50, 100, 255),
 		pets = {
-			{nome = "Cagnolino", probabilita = 40},
+			{nome = "Cane", probabilita = 40},
 			{nome = "Drago", probabilita = 40},
 			{nome = "Fenice", probabilita = 18},
 			{nome = "Unicorno", probabilita = 2},
 		},
 	},
 	["UovoDiamante"] = {
-		nome = "Uovo Diamanti",
-		prezzo = 50,
-		valuta = "Diamonds",
-		image = "",
+		nome = "Uovo Celeste",
+		prezzo = 3000,
+		valuta = "Coins",
+		image = "rbxassetid://80303855374742gadsada",
 		compra1Colore = Color3.fromRGB(50, 180, 50),
 		compra3Colore = Color3.fromRGB(50, 100, 255),
 		pets = {
 			{nome = "Drago", probabilita = 50},
-			{nome = "Fenice", probabilita = 50},
+			{nome = "Fenice", probabilita = 35},
+			{nome = "Unicorno", probabilita = 15},
 		},
 	},
 }
