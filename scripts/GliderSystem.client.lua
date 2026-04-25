@@ -223,18 +223,19 @@ local function init()
 			end
 
 			if direzioneTarget.Y < -0.1 then
-				velocitaAttuale = velocitaAttuale + (math.abs(direzioneTarget.Y) * 11)
+				velocitaAttuale = velocitaAttuale + (math.abs(direzioneTarget.Y) * 11 * dt * 60)
 			elseif direzioneTarget.Y > 0.05 then
-				velocitaAttuale = velocitaAttuale - (direzioneTarget.Y * stats.PerditaStallo)
+				velocitaAttuale = velocitaAttuale - (direzioneTarget.Y * stats.PerditaStallo * dt * 60)
 			end
-
-			velocitaAttuale = math.clamp(velocitaAttuale * 0.997, 12, stats.VelocitaMax * 1.5)
-
+			
+			local decay = math.pow(0.997, dt * 60)
+			velocitaAttuale = velocitaAttuale * decay
+			velocitaAttuale = math.clamp(velocitaAttuale, 12, stats.VelocitaMax * 1.5)
 			alignOri.CFrame = CFrame.lookAt(Vector3.zero, direzioneTarget)
 
 			local spintaSalita = 0
 			if direzioneTarget.Y > 0 then
-				local perditaVelocita = direzioneTarget.Y * stats.PerditaStallo * (velocitaAttuale / stats.VelocitaMax) * 0.05 
+				local perditaVelocita = direzioneTarget.Y * stats.PerditaStallo * (velocitaAttuale / stats.VelocitaMax) * 0.05 * dt * 60
 				velocitaAttuale = velocitaAttuale - perditaVelocita
 				local efficienza = math.clamp((velocitaAttuale - 30) / stats.VelocitaMax, 0, 0.8)
 				spintaSalita = direzioneTarget.Y * velocitaAttuale * stats.EfficienzaSalita * efficienza * 1.2
